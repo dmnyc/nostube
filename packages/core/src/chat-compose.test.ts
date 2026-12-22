@@ -8,11 +8,20 @@ describe('findTrigger', () => {
   it('opens on @ and on : with two shortcode characters at a word start', () => {
     expect(at('@')).toEqual({ kind: '@', query: '', start: 0 })
     expect(at('hi @Jü')).toEqual({ kind: '@', query: 'Jü', start: 3 })
+    expect(at('hi @🦊⚡')).toEqual({ kind: '@', query: '🦊⚡', start: 3 })
     expect(at('gg :pe')).toEqual({ kind: ':', query: 'pe', start: 3 })
   })
 
   it('stays closed for times, emoticons, URLs, mail addresses and one-letter shortcodes', () => {
-    for (const text of ['at 10:30', ':)', 'https://x.example', 'me@mail.example', 'ok :p', 'a@b']) {
+    for (const text of [
+      'at 10:30',
+      ':)',
+      ':🦊',
+      'https://x.example',
+      'me@mail.example',
+      'ok :p',
+      'a@b',
+    ]) {
       expect(at(text), text).toBeNull()
     }
   })

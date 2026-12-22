@@ -1,17 +1,23 @@
 import { act, render, screen } from '@testing-library/react'
 import { EventStore } from 'applesauce-core'
 import { EventStoreProvider } from 'applesauce-react'
-import { finalizeEvent, nip19, verifyEvent } from 'nostr-tools'
+import { finalizeEvent, getPublicKey, nip19, verifyEvent } from 'nostr-tools'
 import type { VerifiedEvent } from 'applesauce-core/helpers/event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { RichTextContent } from './RichTextContent'
 
 const NPUB = 'npub1kwehmfjv3h6kanl9lg587qfplfkluuhpsvjapn3w8pntjvccmr6sstadlk'
+const EMOJI_SECRET = new Uint8Array(32).fill(7)
+const EMOJI_PUBKEY = getPublicKey(EMOJI_SECRET)
+const EMOJI_NPUB = nip19.npubEncode(EMOJI_PUBKEY)
 
 vi.mock('@nostube/widgets/hooks/useProfile', () => ({
-  useProfile: (user?: { pubkey: string }) =>
-    user?.pubkey === nip19.decode(NPUB).data ? { name: 'flox' } : undefined,
+  useProfile: (user?: { pubkey: string }) => {
+    if (user?.pubkey === nip19.decode(NPUB).data) return { name: 'flox' }
+    if (user?.pubkey === EMOJI_PUBKEY) return { display_name: 'Alice :bolt: ⚡' }
+    return undefined
+  },
 }))
 
 const renderChat = (content: string, store = new EventStore()) =>
@@ -87,6 +93,35 @@ describe('RichTextContent inline (chat)', () => {
   it('links a profile mention by name in a new tab', () => {
     renderChat(`hi nostr:${NPUB}!`)
     expectNewTab(screen.getByRole('link', { name: '@flox' }), `/p/${NPUB}`)
+  })
+
+  it('links bare npub and @npub mentions while leaving URLs containing npub1 as URLs', () => {
+    renderChat(`shoutout ${NPUB} and @${NPUB} plus https://njump.me/${NPUB}`)
+    const mentions = screen.getAllByRole('link', { name: '@flox' })
+    expect(mentions).toHaveLength(2)
+    mentions.forEach(link => expectNewTab(link, `/p/${NPUB}`))
+    const urlLink = screen.getByRole('link', { name: /njump\.me/ })
+    expectNewTab(urlLink, `https://njump.me/${NPUB}`)
+  })
+
+  it('renders kind:0 custom emoji shortcodes in mentioned user handles', () => {
+    const store = new EventStore()
+    const profileEvent = finalizeEvent(
+      {
+        kind: 0,
+        created_at: 1,
+        tags: [['emoji', 'bolt', 'https://cdn.example.com/bolt.png']],
+        content: JSON.stringify({ display_name: 'Alice :bolt: ⚡' }),
+      },
+      EMOJI_SECRET
+    )
+    store.add(profileEvent)
+
+    renderChat(`hey nostr:${EMOJI_NPUB}`, store)
+    const link = screen.getByRole('link')
+    expectNewTab(link, `/p/${EMOJI_NPUB}`)
+    expect(link).toHaveTextContent('@Alice ⚡')
+    expect(screen.getByRole('img', { name: ':bolt:' })).toBeInTheDocument()
   })
 
   it('routes videos and live streams here and other notes to njump, all in new tabs', () => {

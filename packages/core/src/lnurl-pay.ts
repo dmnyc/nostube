@@ -52,6 +52,8 @@ export interface ZapReceipt {
   sender?: string
   /** The zapper's message (zap request content). */
   comment: string
+  /** NIP-30 `emoji` tags from the zap request, when present. */
+  emojiTags?: string[][]
   createdAt: number
 }
 
@@ -263,6 +265,8 @@ export function validZapReceipt(receipt: NostrEvent, target: ZapTarget): ZapRece
     const lnurl = tag(request, 'lnurl')
     if (lnurl !== undefined && (decodeLnurl(lnurl) ?? lnurl) !== target.endpoint.lnurl) return null
 
+    const emojiTags = request.tags.filter(t => t[0] === 'emoji' && t[1] && t[2])
+
     return {
       id: receipt.id,
       sats,
@@ -270,6 +274,7 @@ export function validZapReceipt(receipt: NostrEvent, target: ZapTarget): ZapRece
       requestId: request.id,
       sender: request.tags.some(t => t[0] === 'anon') ? undefined : request.pubkey,
       comment: request.content,
+      ...(emojiTags.length > 0 ? { emojiTags } : {}),
       createdAt: receipt.created_at,
     }
   } catch {

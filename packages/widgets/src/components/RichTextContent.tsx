@@ -11,6 +11,7 @@ import { useEventStore, use$ } from 'applesauce-react/hooks'
 import { getSeenRelays } from 'applesauce-core/helpers/relays'
 import { of } from 'rxjs'
 import { CustomEmoji } from './CustomEmoji'
+import { ProfileName } from './ProfileName'
 
 /** Where a link inside rich text points: a route of the app (`to`) or another site (`href`). */
 export type LinkTarget = { to: string } | { href: string }
@@ -308,7 +309,7 @@ function NostrMention({
       newTab={newTab}
       className="font-medium hover:underline text-accent-foreground"
     >
-      @{displayName}
+      @<ProfileName name={displayName} pubkey={stablePointer.pubkey} />
     </TargetLink>
   )
 }
@@ -393,10 +394,10 @@ export function RichTextContent({
   const renderContent = () => {
     const parts: React.ReactNode[] = []
 
-    // URLs, nostr profile references, hashtags and `:shortcode` (lookahead: the closing colon
-    // stays free to open the next one)
+    // URLs, nostr references, bare `@?npub1`/`@?nprofile1`, hashtags and `:shortcode`
+    // (lookahead: the closing colon stays free to open the next one)
     const combinedRegex =
-      /(\()?(https?:\/\/[^\s)]+)(\))?|nostr:(npub1|nprofile1|nevent1|naddr1|note1)([023456789acdefghjklmnpqrstuvwxyz]+)|(#\w+)|:([A-Za-z0-9_-]+)(?=:)/g
+      /(\()?(https?:\/\/[^\s)]+)(\))?|nostr:(npub1|nprofile1|nevent1|naddr1|note1)([023456789acdefghjklmnpqrstuvwxyz]+)|(^|[\s([{"'])@?(npub1|nprofile1)([023456789acdefghjklmnpqrstuvwxyz]+)|(#\w+)|:([A-Za-z0-9_-]+)(?=:)/g
 
     const matches: Array<{
       start: number
@@ -407,8 +408,19 @@ export function RichTextContent({
     let match: RegExpExecArray | null
 
     while ((match = combinedRegex.exec(content)) !== null) {
-      const [fullMatch, openParen, url, _closeParen, nostrPrefix, nostrData, hashtag, shortcode] =
-        match
+      const [
+        fullMatch,
+        openParen,
+        url,
+        _closeParen,
+        nostrPrefix,
+        nostrData,
+        bareLead,
+        barePrefix,
+        bareData,
+        hashtag,
+        shortcode,
+      ] = match
 
       if (shortcode) {
         // An unknown one is text: scan on right after its colon (`see:https://…` stays a link).
@@ -429,28 +441,30 @@ export function RichTextContent({
           type: 'url',
           data: trimmedUrl,
         })
-      } else if (nostrPrefix && nostrData) {
-        const nostrId = `${nostrPrefix}${nostrData}`
+      } else if ((nostrPrefix && nostrData) || (barePrefix && bareData)) {
+        const nostrId = nostrPrefix ? `${nostrPrefix}${nostrData}` : `${barePrefix}${bareData}`
+        const start = match.index + (bareLead ? bareLead.length : 0)
+        const end = match.index + fullMatch.length
         try {
           const decoded = nip19.decode(nostrId)
           if (decoded.type === 'npub') {
             matches.push({
-              start: match.index,
-              end: match.index + fullMatch.length,
+              start,
+              end,
               type: 'npub',
               data: { pubkey: decoded.data },
             })
           } else if (decoded.type === 'nprofile') {
             matches.push({
-              start: match.index,
-              end: match.index + fullMatch.length,
+              start,
+              end,
               type: 'nprofile',
               data: { pubkey: decoded.data.pubkey, relays: decoded.data.relays },
             })
           } else if (decoded.type === 'nevent') {
             matches.push({
-              start: match.index,
-              end: match.index + fullMatch.length,
+              start,
+              end,
               type: 'event',
               data: {
                 nip19: nostrId,

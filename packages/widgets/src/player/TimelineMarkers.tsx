@@ -1,10 +1,13 @@
-import { useMemo, useState, memo, useRef, useEffect, useCallback } from 'react'
+import { useMemo, useState, memo, useRef, useEffect, useCallback, type ReactNode } from 'react'
 import { formatDistanceToNow } from 'date-fns'
 import { useProfile } from '../hooks/useProfile'
 import { useImageCascade } from '../hooks/useImageCascade'
 import { getSatoshisAmountFromBolt11 as getInvoiceAmount } from 'nostr-tools/nip57'
-import type { NostrEvent } from 'nostr-tools'
+import { nip19, type NostrEvent } from 'nostr-tools'
+import { genUserName } from '@nostube/core/gen-user-name'
 import { Zap } from 'lucide-react'
+import { CustomEmoji } from '../components/CustomEmoji'
+import { ProfileName } from '../components/ProfileName'
 
 // Format large numbers compactly (1000 -> 1k, 1000000 -> 1M)
 function formatCompactNumber(num: number): string {
@@ -32,6 +35,7 @@ function formatVideoTime(seconds: number): string {
 interface TimelineZap {
   id: string
   text: string // comment or empty for flash symbol
+  emojiTags?: string[][] // NIP-30 custom emoji tags from the zap request
   videoTime: number // video timestamp in seconds (from zap request or seeded random fallback)
   hasTimestamp: boolean // true if zap has a real timestamp tag, false if random
   senderPubkey: string
@@ -71,9 +75,11 @@ function parseZapEvent(
     const zapRequest = JSON.parse(descriptionJson) as NostrEvent
     const senderPubkey = zapRequest.pubkey
     const comment = zapRequest.content || '' // Empty if no comment
+    const requestTags = Array.isArray(zapRequest.tags) ? zapRequest.tags : []
+    const emojiTags = requestTags.filter(t => t[0] === 'emoji' && t[1] && t[2])
 
     // Check for timestamp tag in the zap request (for timestamped zaps)
-    const timestampTag = zapRequest.tags.find(t => t[0] === 'timestamp')
+    const timestampTag = requestTags.find(t => t[0] === 'timestamp')
     const timestampSeconds = timestampTag ? parseInt(timestampTag[1], 10) : null
 
     // Use the actual timestamp if valid and within duration, otherwise use seeded random
@@ -95,6 +101,7 @@ function parseZapEvent(
     return {
       id: zap.id,
       text: comment,
+      ...(emojiTags.length > 0 ? { emojiTags } : {}),
       videoTime,
       hasTimestamp,
       senderPubkey,
@@ -263,6 +270,98 @@ const TimelineMarker = memo(function TimelineMarker({
   )
 })
 
+const ZAP_TEXT_REGEX =
+  /https?:\/\/[^\s)]+|nostr:(npub1|nprofile1)([023456789acdefghjklmnpqrstuvwxyz]+)|(^|[\s([{"'])@?(npub1|nprofile1)([023456789acdefghjklmnpqrstuvwxyz]+)|:([A-Za-z0-9_-]+)(?=:)/g
+
+function ZapMention({ pubkey, relays }: { pubkey: string; relays?: string[] }) {
+  const relayKey = relays?.join(',') ?? ''
+  const pointer = useMemo(
+    () => ({ pubkey, relays }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- stabilize by value so useProfile does not resubscribe
+    [pubkey, relayKey]
+  )
+  const profile = useProfile(pointer)
+  const displayName = profile?.display_name || profile?.name || genUserName(pubkey)
+
+  return (
+    <span className="font-semibold text-yellow-300">
+      @<ProfileName name={displayName} pubkey={pubkey} />
+    </span>
+  )
+}
+
+function ZapCommentText({ text, emojiTags }: { text: string; emojiTags?: string[][] }) {
+  const emojis = useMemo(() => {
+    if (!emojiTags?.length) return null
+    const map = new Map<string, string>()
+    for (const tag of emojiTags) {
+      if (tag[0] === 'emoji' && tag[1] && tag[2]) {
+        map.set(tag[1], tag[2])
+      }
+    }
+    return map.size > 0 ? map : null
+  }, [emojiTags])
+
+  const parts = useMemo(() => {
+    const nodes: ReactNode[] = []
+    const regex = new RegExp(ZAP_TEXT_REGEX.source, 'g')
+    let lastIndex = 0
+    let match: RegExpExecArray | null
+
+    while ((match = regex.exec(text)) !== null) {
+      const [fullMatch, nostrPrefix, nostrData, bareLead, barePrefix, bareData, shortcode] = match
+
+      if (shortcode) {
+        const url = emojis?.get(shortcode)
+        if (!url) {
+          regex.lastIndex = match.index + 1
+          continue
+        }
+        if (match.index > lastIndex) {
+          nodes.push(text.slice(lastIndex, match.index))
+        }
+        const end = match.index + fullMatch.length + 1
+        nodes.push(
+          <CustomEmoji
+            key={`emoji-${match.index}`}
+            shortcode={shortcode}
+            url={url}
+            className="-my-[0.15em] h-[1.35em] max-w-[3.5em]"
+          />
+        )
+        lastIndex = end
+        regex.lastIndex = end
+      } else if ((nostrPrefix && nostrData) || (barePrefix && bareData)) {
+        const nostrId = nostrPrefix ? `${nostrPrefix}${nostrData}` : `${barePrefix}${bareData}`
+        const start = match.index + (bareLead ? bareLead.length : 0)
+        const end = match.index + fullMatch.length
+        try {
+          const decoded = nip19.decode(nostrId)
+          if (decoded.type === 'npub' || decoded.type === 'nprofile') {
+            if (start > lastIndex) {
+              nodes.push(text.slice(lastIndex, start))
+            }
+            const pubkey = decoded.type === 'npub' ? decoded.data : decoded.data.pubkey
+            const relays = decoded.type === 'nprofile' ? decoded.data.relays : undefined
+            nodes.push(<ZapMention key={`mention-${start}`} pubkey={pubkey} relays={relays} />)
+            lastIndex = end
+          }
+        } catch {
+          // Ignore invalid nip19 identifiers and leave them as text
+        }
+      }
+    }
+
+    if (nodes.length === 0) return text
+    if (lastIndex < text.length) {
+      nodes.push(text.slice(lastIndex))
+    }
+    return nodes
+  }, [text, emojis])
+
+  return <>{parts}</>
+}
+
 // Tooltip component for marker hover
 const MarkerTooltip = memo(function MarkerTooltip({
   cluster,
@@ -314,7 +413,9 @@ const MarkerTooltip = memo(function MarkerTooltip({
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-white text-xs font-semibold truncate">{displayName}</span>
+                <span className="text-white text-xs font-semibold truncate">
+                  <ProfileName name={displayName} pubkey={zap.senderPubkey} />
+                </span>
                 {isFirstZap && (
                   <span className="bg-yellow-400 text-black text-[10px] font-bold px-1.5 py-0.5 rounded">
                     First Zap
@@ -325,7 +426,11 @@ const MarkerTooltip = memo(function MarkerTooltip({
                   {zap.hasTimestamp && ` at ${formatVideoTime(zap.videoTime)}`}
                 </span>
               </div>
-              {zap.text && <p className="text-white/90 text-sm mt-0.5 break-words">{zap.text}</p>}
+              {zap.text && (
+                <p className="text-white/90 text-sm mt-0.5 break-words">
+                  <ZapCommentText text={zap.text} emojiTags={zap.emojiTags} />
+                </p>
+              )}
               <div className="flex items-center gap-1 mt-1">
                 <span className="text-yellow-400 text-xs">⚡</span>
                 <span className="text-yellow-400 text-xs font-medium">
@@ -476,13 +581,17 @@ export const TimelineMarkers = memo(function TimelineMarkers({
           className="absolute transform -translate-x-1/2 z-40 pointer-events-none animate-in fade-in duration-150"
           style={{ left: `${activeCluster.position}%`, bottom: '48px' }}
         >
-          <div className="px-2 py-1 bg-black/60 rounded text-white text-sm max-w-[200px] line-clamp-2 flex items-center gap-1.5">
+          <div className="px-2 py-1 bg-black/60 rounded text-white text-sm max-w-[260px] flex items-center gap-1.5">
             {activeCluster.id === firstZapClusterId && (
               <span className="bg-yellow-400 text-black text-[10px] font-bold px-1 py-0.5 rounded flex-shrink-0">
                 First Zap
               </span>
             )}
-            {activeZap.text || (
+            {activeZap.text ? (
+              <span className="line-clamp-2 min-w-0">
+                <ZapCommentText text={activeZap.text} emojiTags={activeZap.emojiTags} />
+              </span>
+            ) : (
               <>
                 <Zap className="w-3 h-3 text-yellow-400 flex-shrink-0" />
                 <span className="text-yellow-400">

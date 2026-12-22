@@ -23,7 +23,8 @@ export interface Mention {
   pubkey: string
 }
 
-const WORD_CHAR = /[\p{L}\p{N}_.-]/u
+const TRIGGER_AT_CARET =
+  /(?:^|\s)([@:])((?:[\p{L}\p{N}\p{Extended_Pictographic}_.-]|\u200D|\uFE0F)*)$/u
 const SHORTCODE = /^[A-Za-z0-9_-]+$/
 
 /**
@@ -31,15 +32,12 @@ const SHORTCODE = /^[A-Za-z0-9_-]+$/
  * `:` needs two shortcode characters, so `10:30`, `:)` and URLs never open suggestions.
  */
 export function findTrigger(text: string, caret: number): ComposeTrigger | null {
-  let i = caret
-  while (i > 0 && WORD_CHAR.test(text[i - 1])) i--
-  const kind = text[i - 1]
-  if (kind !== '@' && kind !== ':') return null
-  const start = i - 1
-  if (start > 0 && !/\s/.test(text[start - 1])) return null
-  const query = text.slice(i, caret)
+  const match = TRIGGER_AT_CARET.exec(text.slice(0, caret))
+  if (!match) return null
+  const kind = match[1] as '@' | ':'
+  const query = match[2]
   if (kind === ':' && (query.length < 2 || !SHORTCODE.test(query))) return null
-  return { kind, query, start }
+  return { kind, query, start: caret - query.length - 1 }
 }
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
