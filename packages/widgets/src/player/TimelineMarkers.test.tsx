@@ -1,13 +1,29 @@
 import { fireEvent, render, screen } from '@testing-library/react'
+import { EventStore } from 'applesauce-core'
+import { EventStoreProvider } from 'applesauce-react'
 import { describe, expect, it, vi } from 'vitest'
-import type { NostrEvent } from 'nostr-tools'
+import { finalizeEvent, generateSecretKey, getPublicKey, nip19, type NostrEvent } from 'nostr-tools'
 import { TimelineMarkers } from './TimelineMarkers'
 
+const BOB_SECRET = generateSecretKey()
+const BOB_PUBKEY = getPublicKey(BOB_SECRET)
+const BOB_NPUB = nip19.npubEncode(BOB_PUBKEY)
+const CAROL_PUBKEY = getPublicKey(generateSecretKey())
+const CAROL_NPUB = nip19.npubEncode(CAROL_PUBKEY)
+
 vi.mock('../hooks/useProfile', () => ({
-  useProfile: ({ pubkey }: { pubkey: string }) =>
-    pubkey === 'alice'
-      ? { display_name: 'Alice', picture: 'https://img.example/alice.jpg' }
-      : undefined,
+  useProfile: ({ pubkey }: { pubkey: string }) => {
+    if (pubkey === 'alice') {
+      return { display_name: 'Alice', picture: 'https://img.example/alice.jpg' }
+    }
+    if (pubkey === BOB_PUBKEY) {
+      return { display_name: 'Bob :bolt: ⚡' }
+    }
+    if (pubkey === CAROL_PUBKEY) {
+      return { name: 'Carol 🦊' }
+    }
+    return undefined
+  },
 }))
 
 vi.mock('../hooks/useImageCascade', () => ({
@@ -31,12 +47,16 @@ const makeZap = ({
   comment,
   timestamp,
   created_at = 1_700_000_000,
+  senderPubkey = 'alice',
+  extraTags = [],
 }: {
   id: string
   amount: number
   comment: string
   timestamp?: number
   created_at?: number
+  senderPubkey?: string
+  extraTags?: string[][]
 }): NostrEvent => ({
   id,
   pubkey: 'sender',
@@ -49,9 +69,12 @@ const makeZap = ({
     [
       'description',
       JSON.stringify({
-        pubkey: 'alice',
+        pubkey: senderPubkey,
         content: comment,
-        tags: timestamp === undefined ? [] : [['timestamp', String(timestamp)]],
+        tags: [
+          ...(timestamp === undefined ? [] : [['timestamp', String(timestamp)]]),
+          ...extraTags,
+        ],
       }),
     ],
   ],
@@ -115,6 +138,48 @@ describe('TimelineMarkers', () => {
 
     fireEvent.mouseLeave(first)
     expect(onMarkerHoverChange).toHaveBeenLastCalledWith(false)
+  })
+
+  it('resolves nostr:npub, bare npub, and custom emojis in hover and active popups', () => {
+    const bobProfileEvent = finalizeEvent(
+      {
+        kind: 0,
+        created_at: 1_700_000_000,
+        tags: [['emoji', 'bolt', 'https://cdn.example/bolt.png']],
+        content: JSON.stringify({ display_name: 'Bob :bolt: ⚡' }),
+      },
+      BOB_SECRET
+    )
+    const store = new EventStore()
+    store.add(bobProfileEvent)
+
+    const zap = makeZap({
+      id: 'rich-zap',
+      amount: 2100,
+      senderPubkey: BOB_PUBKEY,
+      comment: `Shoutout nostr:${BOB_NPUB} and ${CAROL_NPUB} :fire:`,
+      timestamp: 50,
+      extraTags: [['emoji', 'fire', 'https://cdn.example/fire.png']],
+    })
+
+    const { container } = render(
+      <EventStoreProvider eventStore={store}>
+        <TimelineMarkers duration={100} currentTime={50} eventId="event-rich" zaps={[zap]} />
+      </EventStoreProvider>
+    )
+
+    // Active playback pill resolves mentions and custom emoji
+    expect(screen.queryByText(/npub1/)).toBeNull()
+    expect(screen.getByAltText(':fire:')).toHaveAttribute('src', 'https://cdn.example/fire.png')
+    expect(screen.getByAltText(':bolt:')).toHaveAttribute('src', 'https://cdn.example/bolt.png')
+    expect(container.textContent).toContain('@Bob')
+    expect(container.textContent).toContain('@Carol 🦊')
+
+    // Hover tooltip also resolves sender handle custom emoji, mentions, and comment custom emoji
+    fireEvent.mouseEnter(markers(container)[0])
+    expect(screen.queryByText(/npub1/)).toBeNull()
+    expect(screen.getAllByAltText(':bolt:').length).toBeGreaterThanOrEqual(2)
+    expect(screen.getByAltText(':fire:')).toHaveAttribute('src', 'https://cdn.example/fire.png')
   })
 
   it('shows an active tooltip for the cluster near the current time', () => {

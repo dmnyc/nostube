@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CustomEmoji } from '@nostube/widgets/components/CustomEmoji'
+import { ProfileName } from '@nostube/widgets/components/ProfileName'
 import { UserAvatar } from '@nostube/widgets/components/UserAvatar'
 import { PopoverContent } from '@nostube/widgets/components/popover'
 import type { Suggestion } from '@/hooks/useChatSuggestions'
@@ -66,7 +67,9 @@ export function ChatSuggestionList({
                   name={item.name}
                   className="size-6 shrink-0"
                 />
-                <span className="truncate font-medium">{item.name}</span>
+                <span className="truncate font-medium">
+                  <ProfileName name={item.name} pubkey={item.pubkey} />
+                </span>
                 {item.nip05 && (
                   <span className="ml-auto truncate text-xs text-muted-foreground">
                     {item.nip05.replace(/^_@/, '')}

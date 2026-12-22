@@ -14,6 +14,7 @@ import type { ZapReceipt } from '@nostube/core/lnurl-pay'
 import { formatSats } from '@nostube/core/zap-utils'
 import { genUserName } from '@nostube/core/gen-user-name'
 import { Button } from '@nostube/widgets/components/button'
+import { ProfileName } from '@nostube/widgets/components/ProfileName'
 import { useProfile } from '@nostube/widgets/hooks/useProfile'
 import { useIsMobile } from '@nostube/widgets/hooks/useIsMobile'
 import { useZapEndpoints } from '@/hooks/useZapEndpoints'
@@ -90,7 +91,7 @@ function ChatMessage({
             ][parseInt(event.pubkey.slice(0, 2), 16) % 6]
         )}
       >
-        {name}
+        <ProfileName name={name} pubkey={event.pubkey} />
       </Link>
       <span aria-hidden="true" className="text-muted-foreground">
         :{' '}
@@ -138,7 +139,9 @@ function ZapMessage({
               rel="noopener noreferrer"
               className="min-w-0 font-semibold wrap-anywhere hover:underline"
             >
-              <span className="truncate">{name}</span>
+              <span className="truncate">
+                <ProfileName name={name} pubkey={zap.sender} />
+              </span>
             </Link>
           ) : (
             <span className="truncate font-medium">{name}</span>
@@ -166,7 +169,12 @@ function ZapMessage({
         )}
         {zap.comment && (
           <div className="mt-1">
-            <RichTextContent content={zap.comment} authorPubkey={zap.sender} inline />
+            <RichTextContent
+              content={zap.comment}
+              authorPubkey={zap.sender}
+              emojiTags={zap.emojiTags}
+              inline
+            />
           </div>
         )}
       </div>

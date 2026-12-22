@@ -47,6 +47,7 @@ function receipt({
   signer = providerKey,
   e = videoId,
   profile = false,
+  extraRequestTags = [] as string[][],
 } = {}): NostrEvent {
   // A profile zap names no event and no coordinate.
   const about = profile
@@ -66,6 +67,7 @@ function receipt({
         ['amount', '1000000'],
         ['lnurl', encodeLnurl(LNURL)],
         ['relays', 'wss://relay.example'],
+        ...extraRequestTags,
       ],
     },
     senderKey
@@ -190,5 +192,18 @@ describe('zap receipts', () => {
     // A zap of a video is not a zap of the profile, and vice versa.
     expect(validZapReceipt(receipt(), profileTarget)).toBeNull()
     expect(validZapReceipt(receipt({ profile: true }), target)).toBeNull()
+  })
+
+  it('preserves NIP-30 emoji tags from the zap request', () => {
+    const withEmojis = receipt({
+      extraRequestTags: [
+        ['emoji', 'nostr', 'https://cdn.example/nostr.png'],
+        ['emoji', 'broken'],
+      ],
+    })
+    expect(validZapReceipt(withEmojis, target)?.emojiTags).toEqual([
+      ['emoji', 'nostr', 'https://cdn.example/nostr.png'],
+    ])
+    expect(validZapReceipt(receipt(), target)?.emojiTags).toBeUndefined()
   })
 })
