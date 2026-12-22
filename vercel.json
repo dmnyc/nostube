@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm ci --ignore-scripts",
+  "installCommand": "npm install --ignore-scripts --no-audit --no-fund",
   "buildCommand": "npm --workspace=nostube run build",
   "outputDirectory": "apps/web/dist",
   "rewrites": [
