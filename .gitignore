@@ -31,3 +31,7 @@ docs/competitor-analysis/
 # impeccable design-check local state
 /.impeccable/hook.cache.json
 /.impeccable/config.local.json
+
+# Vercel CLI local project link
+.vercel/
+
