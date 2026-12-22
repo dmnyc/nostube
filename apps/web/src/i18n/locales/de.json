@@ -124,7 +124,14 @@
       "switchAccount": "Konto wechseln",
       "addAccount": "Weiteres Konto hinzufügen",
       "logout": "Abmelden",
-      "editTags": "Tags bearbeiten"
+      "editTags": "Tags bearbeiten",
+      "signer": "Signer",
+      "signerClient": "{{client}} (NIP-07)",
+      "signerBuiltIn": "Integrierter Signer (NIP-07)",
+      "signerExtension": "Erweiterung (NIP-07)",
+      "signerBunker": "Remote-Signer (NIP-46)",
+      "signerNsec": "Geheimer Schlüssel (nsec)",
+      "signerUnknown": "Unbekannter Signer"
     }
   },
   "video": {

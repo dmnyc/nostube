@@ -124,7 +124,14 @@
       "switchAccount": "Сменить аккаунт",
       "addAccount": "Добавить другой аккаунт",
       "logout": "Выйти",
-      "editTags": "Редактировать теги"
+      "editTags": "Редактировать теги",
+      "signer": "Подписант",
+      "signerClient": "{{client}} (NIP-07)",
+      "signerBuiltIn": "Встроенный подписант (NIP-07)",
+      "signerExtension": "Расширение (NIP-07)",
+      "signerBunker": "Удалённый подписант (NIP-46)",
+      "signerNsec": "Секретный ключ (nsec)",
+      "signerUnknown": "Неизвестный подписант"
     }
   },
   "video": {

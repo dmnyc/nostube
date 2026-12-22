@@ -132,7 +132,14 @@
       "switchAccount": "Switch Account",
       "addAccount": "Add another account",
       "logout": "Log out",
-      "editTags": "Edit tags"
+      "editTags": "Edit tags",
+      "signer": "Signer",
+      "signerClient": "{{client}} (NIP-07)",
+      "signerBuiltIn": "Built-in signer (NIP-07)",
+      "signerExtension": "Extension (NIP-07)",
+      "signerBunker": "Remote signer (NIP-46)",
+      "signerNsec": "Secret key (nsec)",
+      "signerUnknown": "Unknown signer"
     }
   },
   "video": {
