@@ -276,22 +276,31 @@ const LoginDialog: React.FC<LoginDialogProps> = ({
               )}
 
               <Tabs value={activeTab} className="w-full" onValueChange={handleTabChange}>
-                <TabsList className="grid h-auto mb-6 grid-cols-2 sm:grid-cols-4">
-                  <TabsTrigger value="qr" className="min-h-11 min-w-0 gap-1 text-xs sm:text-sm">
+                <TabsList className="grid h-auto mb-6 grid-cols-2 gap-1 rounded-2xl sm:grid-cols-4 sm:gap-0 sm:rounded-full">
+                  <TabsTrigger
+                    value="qr"
+                    className="min-h-11 min-w-0 gap-1 rounded-xl text-xs sm:rounded-full sm:text-sm"
+                  >
                     <QrCode className="w-4 h-4 shrink-0" />
                     <span className="truncate">{t('auth.login.qr', 'QR')}</span>
                   </TabsTrigger>
                   <TabsTrigger
                     value="extension"
-                    className="min-h-11 min-w-0 gap-1 text-xs sm:text-sm"
+                    className="min-h-11 min-w-0 gap-1 rounded-xl text-xs sm:rounded-full sm:text-sm"
                   >
                     <Shield className="w-4 h-4 shrink-0" />
                     <span className="truncate">{extensionTabLabel}</span>
                   </TabsTrigger>
-                  <TabsTrigger value="protected" className="min-h-11 min-w-0 text-xs sm:text-sm">
+                  <TabsTrigger
+                    value="protected"
+                    className="min-h-11 min-w-0 rounded-xl text-xs sm:rounded-full sm:text-sm"
+                  >
                     <span className="truncate">{t('auth.login.protectedKey', 'Secret Key')}</span>
                   </TabsTrigger>
-                  <TabsTrigger value="bunker" className="min-h-11 min-w-0 text-xs sm:text-sm">
+                  <TabsTrigger
+                    value="bunker"
+                    className="min-h-11 min-w-0 rounded-xl text-xs sm:rounded-full sm:text-sm"
+                  >
                     <span className="truncate">{t('auth.login.bunker')}</span>
                   </TabsTrigger>
                 </TabsList>

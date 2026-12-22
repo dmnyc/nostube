@@ -217,11 +217,19 @@ export function PhaseIdentityStep({ onComplete }: PhaseIdentityStepProps) {
       )}
 
       <Tabs defaultValue="qr" className="w-full">
-        <TabsList className="grid h-auto grid-cols-2 sm:grid-cols-4">
-          <TabsTrigger value="qr">QR</TabsTrigger>
-          <TabsTrigger value="extension">{t('auth.login.extension')}</TabsTrigger>
-          <TabsTrigger value="key">{t('auth.login.protectedKey', 'Key')}</TabsTrigger>
-          <TabsTrigger value="bunker">{t('auth.login.bunker')}</TabsTrigger>
+        <TabsList className="grid h-auto grid-cols-2 gap-1 rounded-2xl sm:grid-cols-4 sm:gap-0 sm:rounded-full">
+          <TabsTrigger value="qr" className="rounded-xl sm:rounded-full">
+            QR
+          </TabsTrigger>
+          <TabsTrigger value="extension" className="rounded-xl sm:rounded-full">
+            {t('auth.login.extension')}
+          </TabsTrigger>
+          <TabsTrigger value="key" className="rounded-xl sm:rounded-full">
+            {t('auth.login.protectedKey', 'Key')}
+          </TabsTrigger>
+          <TabsTrigger value="bunker" className="rounded-xl sm:rounded-full">
+            {t('auth.login.bunker')}
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="qr" className="pt-4">
