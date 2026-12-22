@@ -242,7 +242,21 @@
       "thisDevice": "Auf diesem Gerät",
       "otherDevice": "Auf einem anderen Gerät",
       "qrShow": "QR-Code anzeigen",
-      "qrHide": "QR-Code ausblenden"
+      "qrHide": "QR-Code ausblenden",
+      "noExtensionMobile": "In diesem Browser wurde keine Erweiterung gefunden. Auf Mobilgeräten kannst du eine NIP-07-Browser-Erweiterung wie Nostr Build Shack nutzen, Nostube in Amethyst öffnen oder den QR-Tab mit einer Signer-App verwenden.",
+      "builtInSignerTab": "Signer",
+      "inClientReady": "Integrierter {{client}}-Signer bereit",
+      "inClientReadyGeneric": "Integrierter Nostr-Signer bereit",
+      "oneTap": "Ein Tipp",
+      "signInWithClient": "Mit {{client}} anmelden",
+      "signInWithBuiltInSigner": "Integrierter Nostr-Signer",
+      "waitingForClient": "Warten auf Bestätigung in {{client}}...",
+      "waitingForSigner": "Warten auf Bestätigung deines Signers...",
+      "inClientTapDescription": "Tippe, um mit deinem {{client}}-Schlüssel zu bestätigen",
+      "inClientTapDescriptionGeneric": "Tippe, um mit deinem integrierten Nostr-Schlüssel zu bestätigen",
+      "inClientFooter": "Keine Erweiterung, kein Bunker und kein Schlüssel-Einfügen nötig — deine Schlüssel bleiben sicher in {{client}}.",
+      "inClientFooterGeneric": "Keine Erweiterung, kein Bunker und kein Schlüssel-Einfügen nötig — deine Schlüssel bleiben sicher in dieser App.",
+      "useOtherMethod": "Andere Anmeldemethode verwenden"
     },
     "signup": {
       "title": "Erstelle dein Konto",

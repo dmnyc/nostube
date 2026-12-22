@@ -242,7 +242,21 @@
       "thisDevice": "在本设备上",
       "otherDevice": "在其他设备上",
       "qrShow": "显示二维码",
-      "qrHide": "隐藏二维码"
+      "qrHide": "隐藏二维码",
+      "noExtensionMobile": "此浏览器中未找到扩展。在移动设备上，您可以使用 NIP-07 浏览器扩展（如 Nostr Build Shack）、在 Amethyst 内打开 Nostube，或使用二维码标签页配合签名应用登录。",
+      "builtInSignerTab": "签名器",
+      "inClientReady": "{{client}} 内置签名器已就绪",
+      "inClientReadyGeneric": "内置 Nostr 签名器已就绪",
+      "oneTap": "一键登录",
+      "signInWithClient": "使用 {{client}} 登录",
+      "signInWithBuiltInSigner": "内置 Nostr 签名器",
+      "waitingForClient": "正在等待 {{client}} 批准...",
+      "waitingForSigner": "正在等待签名器批准...",
+      "inClientTapDescription": "点击以使用您的 {{client}} 密钥批准",
+      "inClientTapDescriptionGeneric": "点击以使用您的内置 Nostr 密钥批准",
+      "inClientFooter": "无需扩展、远程签名器或粘贴私钥 — 您的密钥安全保存在 {{client}} 中。",
+      "inClientFooterGeneric": "无需扩展、远程签名器或粘贴私钥 — 您的密钥安全保存在此应用中。",
+      "useOtherMethod": "使用其他登录方式"
     },
     "signup": {
       "title": "创建账户",
