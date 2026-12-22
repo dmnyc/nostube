@@ -124,7 +124,14 @@
       "switchAccount": "切换账户",
       "addAccount": "添加另一个账户",
       "logout": "退出登录",
-      "editTags": "编辑标签"
+      "editTags": "编辑标签",
+      "signer": "签名器",
+      "signerClient": "{{client}} (NIP-07)",
+      "signerBuiltIn": "内置签名器 (NIP-07)",
+      "signerExtension": "扩展 (NIP-07)",
+      "signerBunker": "远程签名器 (NIP-46)",
+      "signerNsec": "私钥 (nsec)",
+      "signerUnknown": "未知签名器"
     }
   },
   "video": {

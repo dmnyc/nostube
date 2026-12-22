@@ -124,7 +124,14 @@
       "switchAccount": "Cambiar Cuenta",
       "addAccount": "Agregar otra cuenta",
       "logout": "Cerrar sesión",
-      "editTags": "Editar etiquetas"
+      "editTags": "Editar etiquetas",
+      "signer": "Firmador",
+      "signerClient": "{{client}} (NIP-07)",
+      "signerBuiltIn": "Firmador integrado (NIP-07)",
+      "signerExtension": "Extensión (NIP-07)",
+      "signerBunker": "Firmador remoto (NIP-46)",
+      "signerNsec": "Clave secreta (nsec)",
+      "signerUnknown": "Firmador desconocido"
     }
   },
   "video": {
