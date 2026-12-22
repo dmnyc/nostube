@@ -5,14 +5,16 @@ import {
   NostrConnectAccount,
   PrivateKeyAccount,
 } from 'applesauce-accounts/accounts'
-import { ExtensionSigner, NostrConnectSigner, PrivateKeySigner } from 'applesauce-signers'
+import { NostrConnectSigner, PrivateKeySigner } from 'applesauce-signers'
 import { nip19 } from 'nostr-tools'
+import type { WindowNostr } from 'nostr-tools/nip07'
 import { saveAccountToStorage, saveActiveAccount } from './useAccountPersistence'
 import { isNip05, resolveNip05ToBunkerUri } from '@nostube/core/nip05-bunker'
 import { allowSignerRelays } from '@nostube/core/instance-config'
 import { decryptNcryptsec } from '@nostube/core/nip49'
 import { connectBunker, nostrConnectClient } from '@nostube/core/nostr-connect-client'
-import { AccountExtensionSigner } from './extension-signer'
+import { hasNip07Signer } from '@nostube/core/signer-environment'
+import { AccountExtensionSigner, normalizeNip07Pubkey } from './extension-signer'
 
 // NOTE: This file should not be edited except for adding new login methods.
 
@@ -130,11 +132,24 @@ export function useLoginActions() {
     // Login with a NIP-07 browser extension
     async extension(): Promise<void> {
       try {
-        if (!('nostr' in window) || !window.nostr) {
+        const nostr =
+          typeof window !== 'undefined'
+            ? (window as Window & { nostr?: WindowNostr }).nostr
+            : undefined
+        if (!nostr) {
           throw new Error('Nostr extension not found. Please install a NIP-07 extension.')
         }
+        if (!hasNip07Signer()) {
+          throw new Error(
+            'Detected Nostr extension is incompatible (missing NIP-07 getPublicKey or signEvent).'
+          )
+        }
 
-        const pubkey = await new ExtensionSigner().getPublicKey()
+        const rawPubkey = await nostr.getPublicKey()
+        const pubkey = normalizeNip07Pubkey(rawPubkey)
+        if (!pubkey) {
+          throw new Error('Extension returned an invalid public key.')
+        }
         const account = new ExtensionAccount(pubkey, new AccountExtensionSigner(pubkey))
 
         accountManager.addAccount(account)

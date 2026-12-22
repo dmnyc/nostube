@@ -4,11 +4,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   finalizeEvent,
   getPublicKey,
+  nip19,
   verifiedSymbol,
   type EventTemplate,
   type VerifiedEvent,
 } from 'nostr-tools'
-import { AccountExtensionSigner } from './extension-signer'
+import {
+  AccountExtensionSigner,
+  normalizeNip07Pubkey,
+  sanitizeEventTemplate,
+} from './extension-signer'
 import { createDefer } from 'applesauce-core/promise'
 import { restoreAccount } from './useAccountPersistence'
 
@@ -21,6 +26,8 @@ const template: EventTemplate = { kind: 1, content: 'hello', tags: [], created_a
 function installNostr(nostr: {
   getPublicKey: () => Promise<string>
   signEvent: (event: EventTemplate) => Promise<unknown>
+  nip04?: unknown
+  nip44?: unknown
 }) {
   const window = new EventTarget()
   Object.assign(window, { nostr })
@@ -86,5 +93,43 @@ describe('account-bound extension signer', () => {
     expect((await signer.signEvent(template)).pubkey).toBe(pubkey)
     signEvent.mockRejectedValueOnce(rejected)
     await expect(signer.signEvent(template)).rejects.toBe(rejected)
+  })
+
+  it('normalizes uppercase hex and npub pubkeys and strips non-template fields before signEvent', async () => {
+    expect(normalizeNip07Pubkey(pubkey.toUpperCase())).toBe(pubkey)
+    expect(normalizeNip07Pubkey(nip19.npubEncode(pubkey))).toBe(pubkey)
+    expect(normalizeNip07Pubkey('not-a-key')).toBeNull()
+
+    let receivedTemplate: Record<string, unknown> | null = null
+    const signEvent = vi.fn(async (event: EventTemplate) => {
+      receivedTemplate = { ...event }
+      return finalizeEvent({ ...event }, secret)
+    })
+    installNostr({ getPublicKey: async () => pubkey.toUpperCase(), signEvent })
+    const signer = new AccountExtensionSigner(pubkey)
+    const dirty = {
+      ...template,
+      extraFn: () => {},
+      extraUndef: undefined,
+    } as unknown as EventTemplate
+    await signer.signEvent(dirty)
+    expect(receivedTemplate).toEqual(sanitizeEventTemplate(template))
+    expect(Object.keys(receivedTemplate!)).toEqual(['kind', 'created_at', 'tags', 'content'])
+  })
+
+  it('exposes nip44/nip04 only when both encrypt and decrypt functions exist', async () => {
+    const encrypt = vi.fn(async (_pk: string, text: string) => `enc:${text}`)
+    const decrypt = vi.fn(async (_pk: string, text: string) => `dec:${text}`)
+    installNostr({
+      getPublicKey: async () => pubkey,
+      signEvent: async event => finalizeEvent(event, secret),
+      nip44: { encrypt, decrypt },
+      nip04: { encrypt },
+    })
+    const signer = new AccountExtensionSigner(pubkey)
+    expect(signer.nip04).toBeUndefined()
+    expect(signer.nip44).toBeDefined()
+    expect(await signer.nip44!.encrypt(pubkey, 'hi')).toBe('enc:hi')
+    expect(await signer.nip44!.decrypt(pubkey, 'cipher')).toBe('dec:cipher')
   })
 })

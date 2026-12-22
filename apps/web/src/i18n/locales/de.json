@@ -131,7 +131,8 @@
       "signerExtension": "Erweiterung (NIP-07)",
       "signerBunker": "Remote-Signer (NIP-46)",
       "signerNsec": "Geheimer Schlüssel (nsec)",
-      "signerUnknown": "Unbekannter Signer"
+      "signerUnknown": "Unbekannter Signer",
+      "signerSafariExtension": "Safari-Erweiterung (NIP-07)"
     }
   },
   "video": {
@@ -319,10 +320,15 @@
     "debugInfoDescription": "Technische Details zu diesem Video-Event, Relays und Blossom-Servern"
   },
   "upload": {
-    "subtitles": { "title": "Untertitel" },
-    "schedule": { "title": "Zeitplan und Sichtbarkeit" },
-    "attribution": { "title": "Namensnennung" },
-
+    "subtitles": {
+      "title": "Untertitel"
+    },
+    "schedule": {
+      "title": "Zeitplan und Sichtbarkeit"
+    },
+    "attribution": {
+      "title": "Namensnennung"
+    },
     "mode": {
       "title": "Videoverarbeitung",
       "auto": "Automatisch (empfohlen)",
@@ -520,7 +526,6 @@
       "advancedSettings": "Erweiterte Videoeinstellungen",
       "summaryLine": "{{format}} · {{resolutions}} · {{quality}}",
       "summaryUploadOnly": "Original unverändert hochladen",
-
       "analyzing": "Video wird im Browser geprüft …",
       "title": "Video optimieren",
       "recommendFull": "Your video needs conversion for Nostr compatibility (wrong container or codec).",
@@ -577,7 +582,6 @@
       "finalising": "Upload wird abgeschlossen",
       "stored": "Gespeichert auf {{hosts}}",
       "manage": "Dateien und Auflösungen verwalten",
-
       "queued": "Wartet...",
       "transcoding": "Optimierung im Browser",
       "uploading": "Upload läuft",

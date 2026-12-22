@@ -8,6 +8,13 @@ import { Button } from '../button'
 function sameSignerEnvironment(a: SignerEnvironment, b: SignerEnvironment): boolean {
   return (
     a.hasNip07 === b.hasNip07 &&
+    a.hasWindowNostr === b.hasWindowNostr &&
+    a.extensionName === b.extensionName &&
+    a.isSafari === b.isSafari &&
+    a.capabilities.nip07 === b.capabilities.nip07 &&
+    a.capabilities.nip44 === b.capabilities.nip44 &&
+    a.capabilities.nip04 === b.capabilities.nip04 &&
+    a.capabilities.getRelays === b.capabilities.getRelays &&
     a.isAmethyst === b.isAmethyst &&
     a.isNappletHost === b.isNappletHost &&
     a.isWebView === b.isWebView &&

@@ -206,7 +206,7 @@
       "advanced": "Дополнительно",
       "bunker": "Bunker",
       "extensionDescription": "Войдите одним кликом через расширение браузера",
-      "noExtension": "В этом браузере не найдено расширение. Установите расширение NIP-07, например Alby или nos2x; оно будет обнаружено, как только станет активным.",
+      "noExtension": "Расширение в этом браузере не найдено. Установите расширение NIP-07, например Sidecar, Alby или nos2x; оно определится сразу после активации.",
       "loggingIn": "Вход...",
       "loginWithExtension": "Войти через расширение",
       "enterProtectedKey": "Ключ, защищённый паролем",
@@ -256,7 +256,18 @@
       "inClientTapDescriptionGeneric": "Нажмите, чтобы подтвердить встроенным Nostr-ключом",
       "inClientFooter": "Не нужны расширения, bunker или вставка ключей — ваши ключи безопасно хранятся внутри {{client}}.",
       "inClientFooterGeneric": "Не нужны расширения, bunker или вставка ключей — ваши ключи безопасно хранятся внутри этого приложения.",
-      "useOtherMethod": "Использовать другой способ входа"
+      "useOtherMethod": "Использовать другой способ входа",
+      "loginWithNamedExtension": "Войти через {{extension}}",
+      "extensionDescriptionNamed": "Войдите в один клик с помощью {{extension}}",
+      "extensionDetectedNamed": "Обнаружен {{extension}}",
+      "safariExtensionDetected": "Обнаружено расширение NIP-07 для Safari",
+      "extensionDetected": "Обнаружено расширение браузера",
+      "extensionIncompatibleBadge": "Несовместимое расширение",
+      "extensionIncompatible": "Найдено расширение для подписи, но в нём отсутствуют обязательные методы NIP-07 (getPublicKey и signEvent). Обновите или включите расширение, либо выберите другой способ входа.",
+      "capabilityNip07": "Подпись NIP-07",
+      "capabilityNip44": "NIP-44",
+      "capabilityNip04": "NIP-04",
+      "nip44MissingNote": "Вход и публикация работают. Для приватных плейлистов и черновиков требуется поддержка NIP-44."
     },
     "signup": {
       "title": "Создать аккаунт",

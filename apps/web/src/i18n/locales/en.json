@@ -139,7 +139,8 @@
       "signerExtension": "Extension (NIP-07)",
       "signerBunker": "Remote signer (NIP-46)",
       "signerNsec": "Secret key (nsec)",
-      "signerUnknown": "Unknown signer"
+      "signerUnknown": "Unknown signer",
+      "signerSafariExtension": "Safari extension (NIP-07)"
     }
   },
   "video": {
@@ -587,7 +588,6 @@
       "finalising": "Finishing upload",
       "stored": "Stored on {{hosts}}",
       "manage": "Manage files and resolutions",
-
       "queued": "Queued...",
       "transcoding": "Optimising in your browser",
       "uploading": "Uploading...",

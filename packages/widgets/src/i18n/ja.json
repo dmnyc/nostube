@@ -206,7 +206,7 @@
       "advanced": "詳細",
       "bunker": "バンカー",
       "extensionDescription": "ブラウザ拡張機能でワンクリックログイン",
-      "noExtension": "このブラウザで拡張機能が見つかりません。Alby や nos2x などの NIP-07 拡張機能をインストールしてください。有効になるとすぐに認識されます。",
+      "noExtension": "このブラウザで拡張機能が見つかりませんでした。Sidecar、Alby、nos2x などの NIP-07 拡張機能をインストールすると、有効になり次第検出されます。",
       "loggingIn": "ログイン中...",
       "loginWithExtension": "拡張機能でログイン",
       "enterProtectedKey": "パスワード保護キー",
@@ -256,7 +256,18 @@
       "inClientTapDescriptionGeneric": "タップして内蔵の Nostr 鍵で承認",
       "inClientFooter": "拡張機能やバンカー、鍵の貼り付けは不要です — 鍵は {{client}} 内に安全に保たれます。",
       "inClientFooterGeneric": "拡張機能やバンカー、鍵の貼り付けは不要です — 鍵はこのアプリ内に安全に保たれます。",
-      "useOtherMethod": "別のログイン方法を使う"
+      "useOtherMethod": "別のログイン方法を使う",
+      "loginWithNamedExtension": "{{extension}} でログイン",
+      "extensionDescriptionNamed": "{{extension}} でワンクリックログイン",
+      "extensionDetectedNamed": "{{extension}} を検出しました",
+      "safariExtensionDetected": "Safari の NIP-07 拡張機能を検出しました",
+      "extensionDetected": "ブラウザ拡張機能を検出しました",
+      "extensionIncompatibleBadge": "非対応の拡張機能",
+      "extensionIncompatible": "署名拡張機能が検出されましたが、必須の NIP-07 メソッド（getPublicKey と signEvent）がありません。拡張機能を更新・有効化するか、別のログイン方法を選択してください。",
+      "capabilityNip07": "NIP-07 署名",
+      "capabilityNip44": "NIP-44",
+      "capabilityNip04": "NIP-04",
+      "nip44MissingNote": "ログインと投稿は利用できます。非公開プレイリストと下書きには NIP-44 対応が必要です。"
     },
     "signup": {
       "title": "アカウント作成",

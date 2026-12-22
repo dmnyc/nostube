@@ -206,7 +206,7 @@
       "advanced": "Avanzado",
       "bunker": "Bunker",
       "extensionDescription": "Inicie sesión con un clic usando la extensión del navegador",
-      "noExtension": "No se encontró ninguna extensión en este navegador. Instala una extensión NIP-07 como Alby o nos2x; se detecta en cuanto está activa.",
+      "noExtension": "No se encontró ninguna extensión en este navegador. Instala una extensión NIP-07 como Sidecar, Alby o nos2x; se detectará en cuanto esté activa.",
       "loggingIn": "Iniciando sesión...",
       "loginWithExtension": "Iniciar sesión con Extensión",
       "enterProtectedKey": "Clave protegida con contraseña",
@@ -256,7 +256,18 @@
       "inClientTapDescriptionGeneric": "Toca para aprobar con tu clave Nostr integrada",
       "inClientFooter": "Sin extensiones, bunkers ni pegar claves — tus claves permanecen seguras dentro de {{client}}.",
       "inClientFooterGeneric": "Sin extensiones, bunkers ni pegar claves — tus claves permanecen seguras dentro de esta app.",
-      "useOtherMethod": "Usar otro método de inicio de sesión"
+      "useOtherMethod": "Usar otro método de inicio de sesión",
+      "loginWithNamedExtension": "Iniciar sesión con {{extension}}",
+      "extensionDescriptionNamed": "Inicia sesión con un clic usando {{extension}}",
+      "extensionDetectedNamed": "{{extension}} detectado",
+      "safariExtensionDetected": "Extensión NIP-07 de Safari detectada",
+      "extensionDetected": "Extensión del navegador detectada",
+      "extensionIncompatibleBadge": "Extensión incompatible",
+      "extensionIncompatible": "Se encontró una extensión de firma, pero le faltan métodos NIP-07 obligatorios (getPublicKey y signEvent). Actualiza o activa tu extensión o elige otro método de inicio de sesión.",
+      "capabilityNip07": "Firma NIP-07",
+      "capabilityNip44": "NIP-44",
+      "capabilityNip04": "NIP-04",
+      "nip44MissingNote": "Iniciar sesión y publicar funcionan. Las listas privadas y borradores requieren soporte NIP-44."
     },
     "signup": {
       "title": "Crear Su Cuenta",

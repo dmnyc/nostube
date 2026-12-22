@@ -206,7 +206,7 @@
       "advanced": "Erweitert",
       "bunker": "Bunker",
       "extensionDescription": "Mit einem Klick über die Browser-Erweiterung anmelden",
-      "noExtension": "In diesem Browser wurde keine Erweiterung gefunden. Installiere eine NIP-07-Erweiterung wie Alby oder nos2x; sie wird erkannt, sobald sie aktiv ist.",
+      "noExtension": "Keine Erweiterung in diesem Browser gefunden. Installiere eine NIP-07-Erweiterung wie Sidecar, Alby oder nos2x; sie wird sofort erkannt, sobald sie aktiv ist.",
       "loggingIn": "Wird angemeldet...",
       "loginWithExtension": "Mit Erweiterung anmelden",
       "enterProtectedKey": "Passwortgeschützter Schlüssel",
@@ -256,7 +256,18 @@
       "inClientTapDescriptionGeneric": "Tippe, um mit deinem integrierten Nostr-Schlüssel zu bestätigen",
       "inClientFooter": "Keine Erweiterung, kein Bunker und kein Schlüssel-Einfügen nötig — deine Schlüssel bleiben sicher in {{client}}.",
       "inClientFooterGeneric": "Keine Erweiterung, kein Bunker und kein Schlüssel-Einfügen nötig — deine Schlüssel bleiben sicher in dieser App.",
-      "useOtherMethod": "Andere Anmeldemethode verwenden"
+      "useOtherMethod": "Andere Anmeldemethode verwenden",
+      "loginWithNamedExtension": "Mit {{extension}} anmelden",
+      "extensionDescriptionNamed": "Mit einem Klick über {{extension}} anmelden",
+      "extensionDetectedNamed": "{{extension}} erkannt",
+      "safariExtensionDetected": "Safari-NIP-07-Erweiterung erkannt",
+      "extensionDetected": "Browser-Erweiterung erkannt",
+      "extensionIncompatibleBadge": "Inkompatible Erweiterung",
+      "extensionIncompatible": "Eine Signatur-Erweiterung wurde gefunden, aber erforderliche NIP-07-Methoden (getPublicKey und signEvent) fehlen. Aktualisiere oder aktiviere deine Erweiterung oder wähle eine andere Anmeldemethode.",
+      "capabilityNip07": "NIP-07-Signierung",
+      "capabilityNip44": "NIP-44",
+      "capabilityNip04": "NIP-04",
+      "nip44MissingNote": "Anmelden und Veröffentlichen funktionieren. Private Playlists und Entwürfe erfordern NIP-44-Unterstützung."
     },
     "signup": {
       "title": "Erstelle dein Konto",

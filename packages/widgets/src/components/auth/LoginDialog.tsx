@@ -2,7 +2,15 @@
 // It is important that all functionality in this file is preserved, and should only be modified if explicitly requested.
 
 import React, { useRef, useState, useCallback } from 'react'
-import { Shield, Upload, AlertCircle, QrCode, ExternalLink } from 'lucide-react'
+import {
+  Shield,
+  Upload,
+  AlertCircle,
+  AlertTriangle,
+  Check,
+  QrCode,
+  ExternalLink,
+} from 'lucide-react'
 import { Button } from '../button'
 import { Input } from '../input'
 import { Badge } from '../badge'
@@ -56,6 +64,9 @@ const LoginDialog: React.FC<LoginDialogProps> = ({
   const isEncryptedKey = isNcryptsec(keyInput)
   const signerEnv = useSignerEnvironment(isOpen)
   const hasNostrExtension = signerEnv.hasNip07
+  const isIncompatibleExtension = signerEnv.hasWindowNostr && !hasNostrExtension
+  const detectedExtensionName = signerEnv.extensionName
+  const { capabilities } = signerEnv
   const showCollapsedInClient = signerEnv.collapseAlternativeSigners && !showAllMethods
 
   // Reset tab selection and collapsed in-client state each time the dialog opens fresh.
@@ -70,7 +81,7 @@ const LoginDialog: React.FC<LoginDialogProps> = ({
   }
 
   // Recommend the detected NIP-07 extension or built-in signer by default on both
-  // desktop and mobile (e.g. Nostr Build Shack on mobile Safari, Alby/nos2x on desktop)
+  // desktop and mobile (e.g. Sidecar on desktop, Nostr Build Shack on mobile Safari)
   // without removing or hiding any other tab, and without overriding a tab the user
   // already picked manually.
   const activeTab = manualTab ?? (hasNostrExtension ? 'extension' : 'qr')
@@ -198,7 +209,7 @@ const LoginDialog: React.FC<LoginDialogProps> = ({
 
   const extensionTabLabel = signerEnv.isInClientBrowser
     ? (signerEnv.clientName ?? t('auth.login.builtInSignerTab', 'Signer'))
-    : t('auth.login.extension')
+    : (detectedExtensionName ?? t('auth.login.extension'))
 
   const extensionButtonLabel = isLoading
     ? t('auth.login.loggingIn')
@@ -209,7 +220,12 @@ const LoginDialog: React.FC<LoginDialogProps> = ({
         })
       : signerEnv.isInClientBrowser
         ? t('auth.login.signInWithBuiltInSigner', 'Built-in Nostr Signer')
-        : t('auth.login.loginWithExtension')
+        : detectedExtensionName
+          ? t('auth.login.loginWithNamedExtension', {
+              extension: detectedExtensionName,
+              defaultValue: `Login with ${detectedExtensionName}`,
+            })
+          : t('auth.login.loginWithExtension')
 
   const extensionDescription =
     signerEnv.isInClientBrowser && signerEnv.clientName
@@ -217,7 +233,25 @@ const LoginDialog: React.FC<LoginDialogProps> = ({
           client: signerEnv.clientName,
           defaultValue: `Tap to approve with your ${signerEnv.clientName} key`,
         })
-      : t('auth.login.extensionDescription')
+      : detectedExtensionName
+        ? t('auth.login.extensionDescriptionNamed', {
+            extension: detectedExtensionName,
+            defaultValue: `Login with one click using ${detectedExtensionName}`,
+          })
+        : t('auth.login.extensionDescription')
+
+  const detectedExtensionStatus = detectedExtensionName
+    ? t('auth.login.extensionDetectedNamed', {
+        extension: detectedExtensionName,
+        defaultValue: `${detectedExtensionName} detected`,
+      })
+    : signerEnv.isSafari
+      ? t('auth.login.safariExtensionDetected', {
+          defaultValue: 'Safari NIP-07 extension detected',
+        })
+      : t('auth.login.extensionDetected', {
+          defaultValue: 'Browser extension detected',
+        })
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -261,17 +295,15 @@ const LoginDialog: React.FC<LoginDialogProps> = ({
                   </TabsTrigger>
                   <TabsTrigger
                     value="extension"
-                    className="min-h-11 min-w-0 gap-1 text-xs sm:text-sm"
+                    className="min-h-11 min-w-0 gap-1.5 text-xs sm:text-sm"
                   >
-                    <span className="truncate">{extensionTabLabel}</span>
                     {hasNostrExtension && (
-                      <Badge
-                        variant="secondary"
-                        className="px-1 py-0 text-[10px] leading-4 shrink-0"
-                      >
-                        {t('auth.login.recommended', 'Recommended')}
-                      </Badge>
+                      <span
+                        className="h-2 w-2 rounded-full bg-emerald-500 shrink-0"
+                        aria-hidden="true"
+                      />
                     )}
+                    <span className="truncate">{extensionTabLabel}</span>
                   </TabsTrigger>
                   <TabsTrigger value="protected" className="min-h-11 min-w-0 text-xs sm:text-sm">
                     <span className="truncate">{t('auth.login.protectedKey', 'Secret Key')}</span>
@@ -295,20 +327,97 @@ const LoginDialog: React.FC<LoginDialogProps> = ({
                 </TabsContent>
 
                 <TabsContent value="extension" className="space-y-4">
-                  <div className="text-center p-4 rounded-lg bg-card">
-                    <Shield className="w-12 h-12 mx-auto mb-3 text-primary" />
-                    <p className="text-sm mb-4">{extensionDescription}</p>
-                    {!hasNostrExtension && (
-                      <p className="text-sm mb-4 text-muted-foreground">
+                  <div className="text-center p-4 rounded-lg bg-card space-y-4">
+                    {hasNostrExtension && (
+                      <div
+                        className="flex flex-wrap items-center justify-center gap-2"
+                        data-testid="extension-detected-status"
+                      >
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 rounded-full px-2.5 py-0.5">
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                          {detectedExtensionStatus}
+                        </span>
+                        <Badge variant="secondary" className="px-2 py-0.5 text-[11px] leading-4">
+                          {t('auth.login.recommended', 'Recommended')}
+                        </Badge>
+                      </div>
+                    )}
+
+                    {isIncompatibleExtension && (
+                      <div
+                        className="flex items-center justify-center"
+                        data-testid="extension-incompatible-status"
+                      >
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-500/15 border border-amber-500/30 rounded-full px-2.5 py-0.5">
+                          <AlertTriangle className="w-3.5 h-3.5" />
+                          {t('auth.login.extensionIncompatibleBadge', {
+                            defaultValue: 'Incompatible extension',
+                          })}
+                        </span>
+                      </div>
+                    )}
+
+                    <div>
+                      <Shield className="w-12 h-12 mx-auto mb-3 text-primary" />
+                      <p className="text-sm">{extensionDescription}</p>
+                    </div>
+
+                    {hasNostrExtension && (
+                      <div className="space-y-2" data-testid="extension-capabilities">
+                        <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11px]">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 px-2 py-0.5">
+                            <Check className="w-3 h-3" />
+                            {t('auth.login.capabilityNip07', { defaultValue: 'NIP-07 Signing' })}
+                          </span>
+                          <span
+                            className={
+                              capabilities.nip44
+                                ? 'inline-flex items-center gap-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 px-2 py-0.5'
+                                : 'inline-flex items-center gap-1 rounded-full bg-muted text-muted-foreground border border-border px-2 py-0.5'
+                            }
+                          >
+                            {capabilities.nip44 && <Check className="w-3 h-3" />}
+                            {t('auth.login.capabilityNip44', { defaultValue: 'NIP-44' })}
+                          </span>
+                          {capabilities.nip04 && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 px-2 py-0.5">
+                              <Check className="w-3 h-3" />
+                              {t('auth.login.capabilityNip04', { defaultValue: 'NIP-04' })}
+                            </span>
+                          )}
+                        </div>
+                        {!capabilities.nip44 && (
+                          <p className="text-xs text-muted-foreground">
+                            {t('auth.login.nip44MissingNote', {
+                              defaultValue:
+                                'Signing in and posting work. Private playlists and drafts require NIP-44 support.',
+                            })}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    {isIncompatibleExtension && (
+                      <p className="text-sm text-muted-foreground">
+                        {t('auth.login.extensionIncompatible', {
+                          defaultValue:
+                            'A signing extension was found, but it is missing required NIP-07 methods (getPublicKey and signEvent). Update or enable your extension, or choose another login method.',
+                        })}
+                      </p>
+                    )}
+
+                    {!hasNostrExtension && !isIncompatibleExtension && (
+                      <p className="text-sm text-muted-foreground">
                         {signerEnv.isMobile
                           ? t('auth.login.noExtensionMobile')
                           : t('auth.login.noExtension')}
                       </p>
                     )}
+
                     <Button
                       className="w-full rounded-full py-6"
                       onClick={handleExtensionLogin}
-                      disabled={isLoading}
+                      disabled={isLoading || isIncompatibleExtension}
                     >
                       {extensionButtonLabel}
                     </Button>

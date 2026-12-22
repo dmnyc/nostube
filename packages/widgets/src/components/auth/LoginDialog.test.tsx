@@ -10,6 +10,8 @@ import LoginDialog from './LoginDialog'
 
 type SignerWindow = {
   nostr?: object
+  webln?: object
+  alby?: object
   __amethystBrowserExtras?: boolean
   __nappletNip07?: boolean
   __nappletDirectBridge?: boolean
@@ -26,6 +28,11 @@ const setUserAgent = (ua: string) => {
 }
 
 const extension = { getPublicKey: async () => 'a'.repeat(64), signEvent: async () => ({}) }
+const fullExtension = {
+  ...extension,
+  nip44: { encrypt: async () => '', decrypt: async () => '' },
+  nip04: { encrypt: async () => '', decrypt: async () => '' },
+}
 
 const renderDialog = (
   props?: Partial<{ onSignup: () => void; onLogin: () => void; onClose: () => void }>
@@ -50,6 +57,8 @@ const renderDialog = (
 afterEach(() => {
   const win = window as SignerWindow
   delete win.nostr
+  delete win.webln
+  delete win.alby
   delete win.__amethystBrowserExtras
   delete win.__nappletNip07
   delete win.__nappletDirectBridge
@@ -86,6 +95,36 @@ describe('LoginDialog', () => {
     })
     expect(screen.getByRole('tab', { name: /Extension/ })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByText('Recommended')).toBeInTheDocument()
+    expect(screen.getByTestId('extension-capabilities')).toHaveTextContent('NIP-07 Signing')
+    expect(screen.getByText(/Private playlists and drafts require NIP-44/)).toBeInTheDocument()
+  })
+
+  it('autodetects Sidecar on desktop and displays full compatibility and Sidecar CTA', async () => {
+    const webln = {}
+    Object.defineProperty(webln, 'isSidecar', { value: true, enumerable: false })
+    ;(window as SignerWindow).webln = webln
+    ;(window as SignerWindow).nostr = fullExtension
+
+    const { onLogin, onClose, manager } = renderDialog()
+
+    const tab = screen.getByRole('tab', { name: 'Sidecar' })
+    expect(tab).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByTestId('extension-detected-status')).toHaveTextContent('Sidecar detected')
+    expect(screen.getByText('Recommended')).toBeInTheDocument()
+
+    const capabilities = screen.getByTestId('extension-capabilities')
+    expect(capabilities).toHaveTextContent('NIP-07 Signing')
+    expect(capabilities).toHaveTextContent('NIP-44')
+    expect(capabilities).toHaveTextContent('NIP-04')
+    expect(screen.queryByText(/Private playlists and drafts require NIP-44/)).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Login with Sidecar' }))
+
+    await waitFor(() => {
+      expect(onLogin).toHaveBeenCalledTimes(1)
+      expect(onClose).toHaveBeenCalledTimes(1)
+    })
+    expect(manager.getActive()?.pubkey).toBe('a'.repeat(64))
   })
 
   it('keeps the extension tab available on mobile browsers without an extension', () => {
@@ -99,13 +138,21 @@ describe('LoginDialog', () => {
     expect(screen.getByRole('button', { name: 'Login with Extension' })).toBeEnabled()
   })
 
-  it('auto-selects and recommends the extension tab on mobile browsers with a NIP-07 extension', async () => {
+  it('auto-selects and verifies a mobile Safari NIP-07 + NIP-44 extension (e.g. Nostr Build Shack)', async () => {
     setUserAgent(IOS_SAFARI_UA)
-    ;(window as SignerWindow).nostr = extension
+    ;(window as SignerWindow).nostr = {
+      ...extension,
+      nip44: { encrypt: async () => '', decrypt: async () => '' },
+    }
     const { onLogin, onClose, manager } = renderDialog()
 
-    expect(screen.getByRole('tab', { name: /Extension/ })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Extension' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByTestId('extension-detected-status')).toHaveTextContent(
+      'Safari NIP-07 extension detected'
+    )
     expect(screen.getByText('Recommended')).toBeInTheDocument()
+    expect(screen.getByTestId('extension-capabilities')).toHaveTextContent('NIP-07 Signing')
+    expect(screen.getByTestId('extension-capabilities')).toHaveTextContent('NIP-44')
 
     fireEvent.click(screen.getByRole('button', { name: 'Login with Extension' }))
 
@@ -114,6 +161,20 @@ describe('LoginDialog', () => {
       expect(onClose).toHaveBeenCalledTimes(1)
     })
     expect(manager.getActive()?.pubkey).toBe('a'.repeat(64))
+  })
+
+  it('flags an incompatible window.nostr stub and disables extension login', () => {
+    ;(window as SignerWindow).nostr = { getPublicKey: async () => 'a'.repeat(64) }
+    renderDialog()
+
+    const tab = screen.getByRole('tab', { name: 'Extension' })
+    expect(tab).toHaveAttribute('aria-selected', 'false')
+    fireEvent.mouseDown(tab)
+
+    expect(screen.getByTestId('extension-incompatible-status')).toHaveTextContent(
+      'Incompatible extension'
+    )
+    expect(screen.getByRole('button', { name: 'Login with Extension' })).toBeDisabled()
   })
 
   it('leads with one-click Amethyst sign-in inside Amethyst and expands to all tabs on request', async () => {
