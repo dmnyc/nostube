@@ -19,6 +19,8 @@ const KNOWN_CLIENTS: ReadonlyArray<{ pattern: RegExp; name: string }> = [
 
 export interface SignerWindowLike {
   nostr?: unknown
+  webln?: unknown
+  alby?: unknown
   __amethystBrowserExtras?: unknown
   __nappletNip07?: unknown
   __nappletDirectBridge?: unknown
@@ -32,9 +34,32 @@ export interface SignerNavigatorLike {
   userAgent?: string
 }
 
+export interface Nip07Capabilities {
+  /** Core NIP-07 login & event signing (`getPublicKey` + `signEvent`). */
+  nip07: boolean
+  /** NIP-44 encryption/decryption (used for private playlists, drafts, and private relays). */
+  nip44: boolean
+  /** NIP-04 encryption/decryption (used for encrypted DVM transcode jobs). */
+  nip04: boolean
+  /** Optional NIP-07 `getRelays()` method. */
+  getRelays: boolean
+}
+
 export interface SignerEnvironment {
   /** Whether a usable NIP-07 `window.nostr` signer (`getPublicKey` + `signEvent`) is present. */
   hasNip07: boolean
+  /** Whether `window.nostr` exists as an object, even if required NIP-07 methods are missing. */
+  hasWindowNostr: boolean
+  /** Detailed NIP-07 / NIP-44 / NIP-04 capability check for the detected `window.nostr` provider. */
+  capabilities: Nip07Capabilities
+  /**
+   * Auto-detected signing extension or in-client provider name (e.g. `"Sidecar"`, `"Alby"`,
+   * `"Amethyst"`), or `null` when the extension does not expose an identifying marker
+   * (such as generic NIP-07 extensions or Safari extensions like Nostr Build Shack).
+   */
+  extensionName: string | null
+  /** Running in standalone Safari (iOS, iPadOS, or macOS), excluding embedded WebViews. */
+  isSafari: boolean
   /** Running inside Amethyst's in-app browser (Android, iOS, or Desktop). */
   isAmethyst: boolean
   /** Running inside a NIP-5D napplet host exposing the napplet bridge flags. */
@@ -53,6 +78,69 @@ export interface SignerEnvironment {
   collapseAlternativeSigners: boolean
 }
 
+interface NostrProviderCandidate {
+  getPublicKey?: unknown
+  signEvent?: unknown
+  getRelays?: unknown
+  signSchnorr?: unknown
+  on?: unknown
+  nip04?: { encrypt?: unknown; decrypt?: unknown } | null
+  nip44?: { encrypt?: unknown; decrypt?: unknown } | null
+  isSidecar?: unknown
+  isAlby?: unknown
+  isNos2x?: unknown
+  isNostore?: unknown
+  isNostrBuildShack?: unknown
+  providerName?: unknown
+  name?: unknown
+}
+
+function getNostrCandidate(win: SignerWindowLike | undefined): NostrProviderCandidate | null {
+  const nostr = win?.nostr
+  if (!nostr || typeof nostr !== 'object') return null
+  return nostr as NostrProviderCandidate
+}
+
+function sanitizeProviderName(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const trimmed = value.trim()
+  if (!trimmed || trimmed.length > 40 || /[<>]/.test(trimmed)) return null
+  return trimmed
+}
+
+/**
+ * Inspects `window.nostr` for NIP-07 core methods and optional NIP-44 / NIP-04 / `getRelays`
+ * capabilities so Nostube can verify compatibility without triggering a permission prompt.
+ */
+export function getNip07Capabilities(
+  win: SignerWindowLike | undefined = typeof window !== 'undefined'
+    ? (window as unknown as SignerWindowLike)
+    : undefined
+): Nip07Capabilities {
+  const candidate = getNostrCandidate(win)
+  if (!candidate) {
+    return { nip07: false, nip44: false, nip04: false, getRelays: false }
+  }
+
+  const nip07 =
+    typeof candidate.getPublicKey === 'function' && typeof candidate.signEvent === 'function'
+  const nip44 = Boolean(
+    candidate.nip44 &&
+    typeof candidate.nip44 === 'object' &&
+    typeof candidate.nip44.encrypt === 'function' &&
+    typeof candidate.nip44.decrypt === 'function'
+  )
+  const nip04 = Boolean(
+    candidate.nip04 &&
+    typeof candidate.nip04 === 'object' &&
+    typeof candidate.nip04.encrypt === 'function' &&
+    typeof candidate.nip04.decrypt === 'function'
+  )
+  const getRelays = typeof candidate.getRelays === 'function'
+
+  return { nip07, nip44, nip04, getRelays }
+}
+
 /**
  * Probe for the NIP-07 minimum contract (`getPublicKey` + `signEvent`).
  * A bare truthy `window.nostr` can false-positive on some mobile browsers (e.g. iOS Chrome).
@@ -62,10 +150,56 @@ export function hasNip07Signer(
     ? (window as unknown as SignerWindowLike)
     : undefined
 ): boolean {
-  const nostr = win?.nostr
-  if (!nostr || typeof nostr !== 'object') return false
-  const candidate = nostr as { getPublicKey?: unknown; signEvent?: unknown }
-  return typeof candidate.getPublicKey === 'function' && typeof candidate.signEvent === 'function'
+  return getNip07Capabilities(win).nip07
+}
+
+/**
+ * Best-effort identification of the active NIP-07 signing extension without triggering any
+ * extension prompts. Only returns a specific provider name when a reliable marker is present;
+ * returns `null` for generic NIP-07 extensions (e.g. nos2x, Nostr Build Shack, Nostash).
+ */
+export function detectExtensionName(
+  win: SignerWindowLike | undefined = typeof window !== 'undefined'
+    ? (window as unknown as SignerWindowLike)
+    : undefined,
+  clientName: string | null = null
+): string | null {
+  const candidate = getNostrCandidate(win)
+  if (!candidate) return null
+
+  if (clientName) return clientName
+
+  if (candidate.isSidecar === true) return 'Sidecar'
+  if (candidate.isAlby === true) return 'Alby'
+  if (candidate.isNos2x === true) return 'nos2x'
+  if (candidate.isNostore === true) return 'Nostore'
+  if (candidate.isNostrBuildShack === true) return 'Nostr Build Shack'
+
+  const explicitName =
+    sanitizeProviderName(candidate.providerName) ?? sanitizeProviderName(candidate.name)
+  if (explicitName) return explicitName
+
+  const hasNip07 =
+    typeof candidate.getPublicKey === 'function' && typeof candidate.signEvent === 'function'
+  if (!hasNip07) return null
+
+  // Alby injects `window.alby` alongside Alby-specific `signSchnorr` and `on` methods on `window.nostr`.
+  // Checking `window.nostr` methods prevents mislabeling when another extension overrode `window.nostr`.
+  if (
+    win?.alby &&
+    typeof candidate.signSchnorr === 'function' &&
+    typeof candidate.on === 'function'
+  ) {
+    return 'Alby'
+  }
+
+  // Sidecar injects both `window.nostr` and `window.webln` (with non-enumerable `isSidecar: true`).
+  const webln = win?.webln as { isSidecar?: unknown } | null | undefined
+  if (webln && typeof webln === 'object' && webln.isSidecar === true) {
+    return 'Sidecar'
+  }
+
+  return null
 }
 
 export function detectSignerEnvironment(
@@ -75,7 +209,9 @@ export function detectSignerEnvironment(
   nav: SignerNavigatorLike | undefined = typeof navigator !== 'undefined' ? navigator : undefined
 ): SignerEnvironment {
   const ua = String(nav?.userAgent ?? '')
-  const hasNip07 = hasNip07Signer(win)
+  const capabilities = getNip07Capabilities(win)
+  const hasNip07 = capabilities.nip07
+  const hasWindowNostr = getNostrCandidate(win) !== null
 
   // Amethyst's in-app browser injects `window.__amethystBrowserExtras = true`
   // alongside `window.__nappletNip07` / `__nappletDirectBridge` at document start.
@@ -100,15 +236,25 @@ export function detectSignerEnvironment(
     /(iPhone|iPod|iPad)/i.test(ua) && /AppleWebKit/i.test(ua) && !/Safari\//i.test(ua)
   const isWebView = isAmethyst || isNappletHost || isAndroidWebView || isIosWebView
 
+  const isSafari =
+    /Safari\//i.test(ua) &&
+    !/Chrome|CriOS|FxiOS|Edg|EdgiOS|OPR|OPiOS|Android/i.test(ua) &&
+    !isWebView
+
   const coarsePointer = Boolean(
     win?.matchMedia?.('(pointer: coarse)')?.matches && (win?.innerWidth ?? 9999) < 900
   )
   const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || coarsePointer
 
   const isInClientBrowser = Boolean(isAmethyst || isNappletHost || clientName || isWebView)
+  const extensionName = detectExtensionName(win, clientName)
 
   return {
     hasNip07,
+    hasWindowNostr,
+    capabilities,
+    extensionName,
+    isSafari,
     isAmethyst,
     isNappletHost,
     isWebView,

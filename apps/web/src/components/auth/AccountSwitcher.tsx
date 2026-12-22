@@ -60,6 +60,23 @@ function getConnectedSignerInfo(
         Icon: Zap,
       }
     }
+    if (signerEnv.extensionName) {
+      return {
+        label: t('auth.account.signerClient', {
+          client: signerEnv.extensionName,
+          defaultValue: `${signerEnv.extensionName} (NIP-07)`,
+        }),
+        Icon: Shield,
+      }
+    }
+    if (signerEnv.isSafari && signerEnv.hasNip07) {
+      return {
+        label: t('auth.account.signerSafariExtension', {
+          defaultValue: 'Safari extension (NIP-07)',
+        }),
+        Icon: Shield,
+      }
+    }
     return {
       label: t('auth.account.signerExtension', { defaultValue: 'Extension (NIP-07)' }),
       Icon: Shield,

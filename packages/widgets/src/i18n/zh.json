@@ -206,7 +206,7 @@
       "advanced": "高级",
       "bunker": "远程签名",
       "extensionDescription": "使用浏览器扩展一键登录",
-      "noExtension": "此浏览器中未找到扩展。请安装 NIP-07 扩展，例如 Alby 或 nos2x；启用后会立即被识别。",
+      "noExtension": "未在此浏览器中找到扩展程序。请安装 NIP-07 扩展（例如 Sidecar、Alby 或 nos2x）；启用后会立即检测到。",
       "loggingIn": "正在登录...",
       "loginWithExtension": "使用扩展登录",
       "enterProtectedKey": "密码保护的密钥",
@@ -256,7 +256,18 @@
       "inClientTapDescriptionGeneric": "点击以使用您的内置 Nostr 密钥批准",
       "inClientFooter": "无需扩展、远程签名器或粘贴私钥 — 您的密钥安全保存在 {{client}} 中。",
       "inClientFooterGeneric": "无需扩展、远程签名器或粘贴私钥 — 您的密钥安全保存在此应用中。",
-      "useOtherMethod": "使用其他登录方式"
+      "useOtherMethod": "使用其他登录方式",
+      "loginWithNamedExtension": "使用 {{extension}} 登录",
+      "extensionDescriptionNamed": "使用 {{extension}} 一键登录",
+      "extensionDetectedNamed": "已检测到 {{extension}}",
+      "safariExtensionDetected": "已检测到 Safari NIP-07 扩展",
+      "extensionDetected": "已检测到浏览器扩展",
+      "extensionIncompatibleBadge": "扩展不兼容",
+      "extensionIncompatible": "检测到签名扩展，但缺少必需的 NIP-07 方法（getPublicKey 和 signEvent）。请更新或启用扩展，或选择其他登录方式。",
+      "capabilityNip07": "NIP-07 签名",
+      "capabilityNip44": "NIP-44",
+      "capabilityNip04": "NIP-04",
+      "nip44MissingNote": "登录和发布可正常使用。私密播放列表和草稿需要 NIP-44 支持。"
     },
     "signup": {
       "title": "创建账户",

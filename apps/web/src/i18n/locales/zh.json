@@ -131,7 +131,8 @@
       "signerExtension": "扩展 (NIP-07)",
       "signerBunker": "远程签名器 (NIP-46)",
       "signerNsec": "私钥 (nsec)",
-      "signerUnknown": "未知签名器"
+      "signerUnknown": "未知签名器",
+      "signerSafariExtension": "Safari 扩展 (NIP-07)"
     }
   },
   "video": {

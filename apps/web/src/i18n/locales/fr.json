@@ -131,7 +131,8 @@
       "signerExtension": "Extension (NIP-07)",
       "signerBunker": "Signataire distant (NIP-46)",
       "signerNsec": "Clé secrète (nsec)",
-      "signerUnknown": "Signataire inconnu"
+      "signerUnknown": "Signataire inconnu",
+      "signerSafariExtension": "Extension Safari (NIP-07)"
     }
   },
   "video": {

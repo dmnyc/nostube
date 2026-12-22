@@ -10,6 +10,7 @@ import { nip19 } from 'nostr-tools'
 import { bytesToHex } from 'nostr-tools/utils'
 import { guardedAuth } from '@nostube/core/nostr-connect-client'
 import { allowSignerRelays } from '@nostube/core/instance-config'
+import { hasNip07Signer } from '@nostube/core/signer-environment'
 import { AccountExtensionSigner } from './extension-signer'
 
 const STORAGE_KEY_ACCOUNTS = 'nostr:accounts'
@@ -177,10 +178,10 @@ export function removeAccountFromStorage(pubkey: string): void {
 }
 
 /**
- * Check if extension is available
+ * Check if a compatible NIP-07 extension is available
  */
 export function canRestoreExtensionAccount(): boolean {
-  return typeof window !== 'undefined' && 'nostr' in window && window.nostr !== undefined
+  return hasNip07Signer()
 }
 
 /**

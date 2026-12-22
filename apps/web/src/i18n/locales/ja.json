@@ -131,7 +131,8 @@
       "signerExtension": "拡張機能 (NIP-07)",
       "signerBunker": "リモートサイナー (NIP-46)",
       "signerNsec": "秘密鍵 (nsec)",
-      "signerUnknown": "不明なサイナー"
+      "signerUnknown": "不明なサイナー",
+      "signerSafariExtension": "Safari 拡張機能 (NIP-07)"
     }
   },
   "video": {

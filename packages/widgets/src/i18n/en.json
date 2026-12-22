@@ -206,7 +206,7 @@
       "advanced": "Advanced",
       "bunker": "Bunker",
       "extensionDescription": "Login with one click using the browser extension",
-      "noExtension": "No extension found in this browser. Install a NIP-07 extension such as Alby or nos2x; it is picked up as soon as it is active.",
+      "noExtension": "No extension found in this browser. Install a NIP-07 extension such as Sidecar, Alby, or nos2x; it is picked up as soon as it is active.",
       "loggingIn": "Logging in...",
       "loginWithExtension": "Login with Extension",
       "enterProtectedKey": "Password-protected key",
@@ -256,7 +256,18 @@
       "inClientTapDescriptionGeneric": "Tap to approve with your built-in Nostr key",
       "inClientFooter": "No extension, bunker, or key pasting needed — your keys stay safely inside {{client}}.",
       "inClientFooterGeneric": "No extension, bunker, or key pasting needed — your keys stay safely inside this app.",
-      "useOtherMethod": "Use a different sign-in method"
+      "useOtherMethod": "Use a different sign-in method",
+      "loginWithNamedExtension": "Login with {{extension}}",
+      "extensionDescriptionNamed": "Login with one click using {{extension}}",
+      "extensionDetectedNamed": "{{extension}} detected",
+      "safariExtensionDetected": "Safari NIP-07 extension detected",
+      "extensionDetected": "Browser extension detected",
+      "extensionIncompatibleBadge": "Incompatible extension",
+      "extensionIncompatible": "A signing extension was found, but it is missing required NIP-07 methods (getPublicKey and signEvent). Update or enable your extension, or choose another login method.",
+      "capabilityNip07": "NIP-07 Signing",
+      "capabilityNip44": "NIP-44",
+      "capabilityNip04": "NIP-04",
+      "nip44MissingNote": "Signing in and posting work. Private playlists and drafts require NIP-44 support."
     },
     "signup": {
       "title": "Create Your Account",

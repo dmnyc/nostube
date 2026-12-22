@@ -22,8 +22,16 @@ vi.mock('@/hooks', () => ({
 
 type SignerWindow = {
   nostr?: object
+  webln?: object
   __amethystBrowserExtras?: boolean
   __nappletNip07?: boolean
+}
+
+const IOS_SAFARI_UA =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
+const originalUserAgent = navigator.userAgent
+const setUserAgent = (ua: string) => {
+  Object.defineProperty(navigator, 'userAgent', { value: ua, configurable: true })
 }
 
 const PUBKEY_A = 'a'.repeat(64)
@@ -46,12 +54,14 @@ function renderSwitcher(manager: AccountManager) {
 afterEach(() => {
   const win = window as SignerWindow
   delete win.nostr
+  delete win.webln
   delete win.__amethystBrowserExtras
   delete win.__nappletNip07
+  setUserAgent(originalUserAgent)
 })
 
 describe('AccountSwitcher connected signer indicator', () => {
-  it('shows Extension (NIP-07) for a browser extension account', () => {
+  it('shows Extension (NIP-07) for a generic browser extension account', () => {
     const manager = new AccountManager()
     const account = new ExtensionAccount(PUBKEY_A, new ExtensionSigner())
     manager.addAccount(account)
@@ -62,6 +72,40 @@ describe('AccountSwitcher connected signer indicator', () => {
     const signerInfo = screen.getByTestId('connected-signer-info')
     expect(signerInfo).toHaveTextContent('Signer')
     expect(signerInfo).toHaveTextContent('Extension (NIP-07)')
+  })
+
+  it('shows Sidecar (NIP-07) when Sidecar extension is active', () => {
+    const win = window as SignerWindow
+    const webln = {}
+    Object.defineProperty(webln, 'isSidecar', { value: true, enumerable: false })
+    win.webln = webln
+    win.nostr = { getPublicKey: async () => PUBKEY_A, signEvent: async () => ({}) }
+
+    const manager = new AccountManager()
+    const account = new ExtensionAccount(PUBKEY_A, new ExtensionSigner())
+    manager.addAccount(account)
+    manager.setActive(account)
+
+    renderSwitcher(manager)
+
+    expect(screen.getByTestId('connected-signer-info')).toHaveTextContent('Sidecar (NIP-07)')
+  })
+
+  it('shows Safari extension (NIP-07) on iOS Safari with a NIP-07 extension', () => {
+    setUserAgent(IOS_SAFARI_UA)
+    const win = window as SignerWindow
+    win.nostr = { getPublicKey: async () => PUBKEY_A, signEvent: async () => ({}) }
+
+    const manager = new AccountManager()
+    const account = new ExtensionAccount(PUBKEY_A, new ExtensionSigner())
+    manager.addAccount(account)
+    manager.setActive(account)
+
+    renderSwitcher(manager)
+
+    expect(screen.getByTestId('connected-signer-info')).toHaveTextContent(
+      'Safari extension (NIP-07)'
+    )
   })
 
   it('shows Amethyst (NIP-07) when connected inside Amethyst', () => {

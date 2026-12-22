@@ -1,18 +1,95 @@
 import { describe, expect, it } from 'vitest'
-import { detectSignerEnvironment, hasNip07Signer } from './signer-environment'
+import {
+  detectExtensionName,
+  detectSignerEnvironment,
+  getNip07Capabilities,
+  hasNip07Signer,
+} from './signer-environment'
 
 const validNostr = {
   getPublicKey: () => Promise.resolve('a'.repeat(64)),
   signEvent: () => Promise.resolve({}),
 }
 
-describe('hasNip07Signer', () => {
+const fullNostr = {
+  ...validNostr,
+  getRelays: () => Promise.resolve({}),
+  nip04: {
+    encrypt: () => Promise.resolve(''),
+    decrypt: () => Promise.resolve(''),
+  },
+  nip44: {
+    encrypt: () => Promise.resolve(''),
+    decrypt: () => Promise.resolve(''),
+  },
+}
+
+describe('hasNip07Signer & getNip07Capabilities', () => {
   it('requires both getPublicKey and signEvent functions', () => {
     expect(hasNip07Signer(undefined)).toBe(false)
     expect(hasNip07Signer({})).toBe(false)
     expect(hasNip07Signer({ nostr: {} })).toBe(false)
     expect(hasNip07Signer({ nostr: { getPublicKey: () => Promise.resolve('a') } })).toBe(false)
     expect(hasNip07Signer({ nostr: validNostr })).toBe(true)
+  })
+
+  it('probes NIP-07, NIP-44, NIP-04, and getRelays accurately and ignores partial objects', () => {
+    expect(getNip07Capabilities({ nostr: fullNostr })).toEqual({
+      nip07: true,
+      nip44: true,
+      nip04: true,
+      getRelays: true,
+    })
+
+    expect(
+      getNip07Capabilities({
+        nostr: {
+          ...validNostr,
+          nip44: { encrypt: () => Promise.resolve('') },
+          nip04: {},
+        },
+      })
+    ).toEqual({
+      nip07: true,
+      nip44: false,
+      nip04: false,
+      getRelays: false,
+    })
+  })
+})
+
+describe('detectExtensionName', () => {
+  it('identifies Sidecar via non-enumerable window.webln.isSidecar or window.nostr.isSidecar', () => {
+    const webln = {}
+    Object.defineProperty(webln, 'isSidecar', { value: true, enumerable: false })
+
+    expect(detectExtensionName({ nostr: fullNostr, webln })).toBe('Sidecar')
+    expect(detectExtensionName({ nostr: { ...validNostr, isSidecar: true } })).toBe('Sidecar')
+  })
+
+  it('identifies Alby only when window.nostr exposes Alby methods alongside window.alby', () => {
+    const albyNostr = {
+      ...fullNostr,
+      signSchnorr: () => Promise.resolve(''),
+      on: () => {},
+    }
+    expect(detectExtensionName({ nostr: albyNostr, alby: {} })).toBe('Alby')
+
+    // If Sidecar overwrote window.nostr while Alby still left window.alby on window, do not mislabel as Alby
+    const webln = {}
+    Object.defineProperty(webln, 'isSidecar', { value: true, enumerable: false })
+    expect(detectExtensionName({ nostr: fullNostr, alby: {}, webln })).toBe('Sidecar')
+    expect(detectExtensionName({ nostr: fullNostr, alby: {} })).toBeNull()
+  })
+
+  it('supports explicit sanitized providerName/name hints and rejects invalid values', () => {
+    expect(detectExtensionName({ nostr: { ...validNostr, providerName: 'My Signer' } })).toBe(
+      'My Signer'
+    )
+    expect(
+      detectExtensionName({ nostr: { ...validNostr, name: '<script>xss</script>' } })
+    ).toBeNull()
+    expect(detectExtensionName({ nostr: { ...validNostr, name: 'x'.repeat(50) } })).toBeNull()
   })
 })
 
@@ -32,10 +109,13 @@ describe('detectSignerEnvironment', () => {
     )
 
     expect(env.hasNip07).toBe(true)
+    expect(env.hasWindowNostr).toBe(true)
     expect(env.isAmethyst).toBe(true)
     expect(env.isNappletHost).toBe(true)
     expect(env.isInClientBrowser).toBe(true)
     expect(env.clientName).toBe('Amethyst')
+    expect(env.extensionName).toBe('Amethyst')
+    expect(env.isSafari).toBe(false)
     expect(env.collapseAlternativeSigners).toBe(true)
     expect(env.preferRemoteSigner).toBe(false)
   })
@@ -59,12 +139,20 @@ describe('detectSignerEnvironment', () => {
     expect(env.isMobile).toBe(false)
     expect(env.isInClientBrowser).toBe(true)
     expect(env.clientName).toBeNull()
+    expect(env.extensionName).toBeNull()
     expect(env.collapseAlternativeSigners).toBe(true)
   })
 
-  it('detects mobile Safari with a NIP-07 extension (e.g. Nostr Build Shack) as mobile extension', () => {
+  it('detects mobile Safari with a NIP-07 + NIP-44 extension (e.g. Nostr Build Shack)', () => {
+    const shackLikeNostr = {
+      ...validNostr,
+      nip44: {
+        encrypt: () => Promise.resolve(''),
+        decrypt: () => Promise.resolve(''),
+      },
+    }
     const env = detectSignerEnvironment(
-      { nostr: validNostr },
+      { nostr: shackLikeNostr },
       {
         userAgent:
           'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
@@ -72,11 +160,60 @@ describe('detectSignerEnvironment', () => {
     )
 
     expect(env.hasNip07).toBe(true)
+    expect(env.hasWindowNostr).toBe(true)
+    expect(env.capabilities).toEqual({
+      nip07: true,
+      nip44: true,
+      nip04: false,
+      getRelays: false,
+    })
+    expect(env.extensionName).toBeNull()
+    expect(env.isSafari).toBe(true)
     expect(env.isMobile).toBe(true)
     expect(env.isWebView).toBe(false)
     expect(env.isInClientBrowser).toBe(false)
     expect(env.collapseAlternativeSigners).toBe(false)
     expect(env.preferRemoteSigner).toBe(false)
+  })
+
+  it('detects Sidecar on desktop Chrome with full NIP-07/NIP-44/NIP-04 support', () => {
+    const webln = {}
+    Object.defineProperty(webln, 'isSidecar', { value: true, enumerable: false })
+
+    const env = detectSignerEnvironment(
+      { nostr: fullNostr, webln },
+      {
+        userAgent:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
+      }
+    )
+
+    expect(env.hasNip07).toBe(true)
+    expect(env.extensionName).toBe('Sidecar')
+    expect(env.capabilities).toEqual({
+      nip07: true,
+      nip44: true,
+      nip04: true,
+      getRelays: true,
+    })
+    expect(env.isSafari).toBe(false)
+    expect(env.isMobile).toBe(false)
+    expect(env.collapseAlternativeSigners).toBe(false)
+  })
+
+  it('flags an incomplete window.nostr stub as incompatible', () => {
+    const env = detectSignerEnvironment(
+      { nostr: { getPublicKey: () => Promise.resolve('a'.repeat(64)) } },
+      {
+        userAgent:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
+      }
+    )
+
+    expect(env.hasWindowNostr).toBe(true)
+    expect(env.hasNip07).toBe(false)
+    expect(env.capabilities.nip07).toBe(false)
+    expect(env.extensionName).toBeNull()
   })
 
   it('detects iOS WebView with injected window.nostr as in-client browser', () => {
@@ -89,6 +226,7 @@ describe('detectSignerEnvironment', () => {
     )
 
     expect(env.hasNip07).toBe(true)
+    expect(env.isSafari).toBe(false)
     expect(env.isMobile).toBe(true)
     expect(env.isWebView).toBe(true)
     expect(env.isInClientBrowser).toBe(true)
@@ -105,6 +243,7 @@ describe('detectSignerEnvironment', () => {
     )
 
     expect(env.hasNip07).toBe(false)
+    expect(env.hasWindowNostr).toBe(false)
     expect(env.isMobile).toBe(true)
     expect(env.isInClientBrowser).toBe(false)
     expect(env.preferRemoteSigner).toBe(true)
@@ -121,6 +260,8 @@ describe('detectSignerEnvironment', () => {
     )
 
     expect(env.hasNip07).toBe(true)
+    expect(env.extensionName).toBeNull()
+    expect(env.isSafari).toBe(false)
     expect(env.isMobile).toBe(false)
     expect(env.isInClientBrowser).toBe(false)
     expect(env.collapseAlternativeSigners).toBe(false)

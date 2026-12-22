@@ -131,7 +131,8 @@
       "signerExtension": "Расширение (NIP-07)",
       "signerBunker": "Удалённый подписант (NIP-46)",
       "signerNsec": "Секретный ключ (nsec)",
-      "signerUnknown": "Неизвестный подписант"
+      "signerUnknown": "Неизвестный подписант",
+      "signerSafariExtension": "Расширение Safari (NIP-07)"
     }
   },
   "video": {

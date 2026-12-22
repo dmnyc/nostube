@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { nip19 } from 'nostr-tools'
 import type { WindowNostr } from 'nostr-tools/nip07'
 import { useLoginActions } from '../hooks/useLoginActions'
+import { normalizeNip07Pubkey } from '../hooks/extension-signer'
 import { Button } from './button'
 
 /** No background polling or permission prompt at boot; the active account never changes implicitly. */
@@ -28,14 +29,22 @@ function AccountNotice({ account }: { account: ExtensionAccount }) {
     let revision = 0
     const check = () => {
       const nostr = (window as Window & { nostr?: WindowNostr }).nostr
-      if (checking || document.visibilityState === 'hidden' || !nostr) return
+      if (
+        checking ||
+        document.visibilityState === 'hidden' ||
+        !nostr ||
+        typeof nostr.getPublicKey !== 'function'
+      ) {
+        return
+      }
       checking = true
       const startedAt = revision
       // ExtensionSigner.getPublicKey caches its first answer; ask the extension itself.
       void nostr
         .getPublicKey()
-        .then(key => {
-          if (live && startedAt === revision && /^[a-f0-9]{64}$/.test(key)) {
+        .then(rawKey => {
+          const key = normalizeNip07Pubkey(rawKey)
+          if (live && startedAt === revision && key) {
             setDifferentKey(key === account.pubkey ? null : key)
           }
         })
