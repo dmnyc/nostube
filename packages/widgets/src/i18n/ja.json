@@ -242,7 +242,21 @@
       "thisDevice": "この端末で",
       "otherDevice": "別の端末で",
       "qrShow": "QRコードを表示",
-      "qrHide": "QRコードを隠す"
+      "qrHide": "QRコードを隠す",
+      "noExtensionMobile": "このブラウザで拡張機能が見つかりません。モバイルでは Nostr Build Shack などの NIP-07 ブラウザ拡張機能を使用するか、Amethyst 内で Nostube を開くか、QR タブから署名アプリを使用できます。",
+      "builtInSignerTab": "サイナー",
+      "inClientReady": "{{client}} 内蔵サイナーが利用可能",
+      "inClientReadyGeneric": "内蔵 Nostr サイナーが利用可能",
+      "oneTap": "ワンタップ",
+      "signInWithClient": "{{client}} でログイン",
+      "signInWithBuiltInSigner": "内蔵 Nostr サイナー",
+      "waitingForClient": "{{client}} の承認を待っています...",
+      "waitingForSigner": "サイナーの承認を待っています...",
+      "inClientTapDescription": "タップして {{client}} の鍵で承認",
+      "inClientTapDescriptionGeneric": "タップして内蔵の Nostr 鍵で承認",
+      "inClientFooter": "拡張機能やバンカー、鍵の貼り付けは不要です — 鍵は {{client}} 内に安全に保たれます。",
+      "inClientFooterGeneric": "拡張機能やバンカー、鍵の貼り付けは不要です — 鍵はこのアプリ内に安全に保たれます。",
+      "useOtherMethod": "別のログイン方法を使う"
     },
     "signup": {
       "title": "アカウント作成",

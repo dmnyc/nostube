@@ -242,7 +242,21 @@
       "thisDevice": "On this device",
       "otherDevice": "On another device",
       "qrShow": "Show QR code",
-      "qrHide": "Hide QR code"
+      "qrHide": "Hide QR code",
+      "noExtensionMobile": "No extension found in this browser. On mobile, you can use a NIP-07 browser extension such as Nostr Build Shack, open Nostube inside Amethyst, or use the QR tab with a signer app.",
+      "builtInSignerTab": "Signer",
+      "inClientReady": "{{client}} built-in signer ready",
+      "inClientReadyGeneric": "Built-in Nostr signer ready",
+      "oneTap": "One tap",
+      "signInWithClient": "Sign in with {{client}}",
+      "signInWithBuiltInSigner": "Built-in Nostr Signer",
+      "waitingForClient": "Waiting for {{client}} to approve...",
+      "waitingForSigner": "Waiting for your signer to approve...",
+      "inClientTapDescription": "Tap to approve with your {{client}} key",
+      "inClientTapDescriptionGeneric": "Tap to approve with your built-in Nostr key",
+      "inClientFooter": "No extension, bunker, or key pasting needed — your keys stay safely inside {{client}}.",
+      "inClientFooterGeneric": "No extension, bunker, or key pasting needed — your keys stay safely inside this app.",
+      "useOtherMethod": "Use a different sign-in method"
     },
     "signup": {
       "title": "Create Your Account",

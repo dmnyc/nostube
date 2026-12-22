@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { AccountsContext } from 'applesauce-react'
 import { AccountManager } from 'applesauce-accounts'
 
@@ -8,18 +8,52 @@ vi.mock('./QRCodeLogin', () => ({ QRCodeLogin: () => null }))
 
 import LoginDialog from './LoginDialog'
 
-type NostrWindow = { nostr?: object }
+type SignerWindow = {
+  nostr?: object
+  __amethystBrowserExtras?: boolean
+  __nappletNip07?: boolean
+  __nappletDirectBridge?: boolean
+}
+
+const IOS_SAFARI_UA =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
+const ANDROID_WEBVIEW_UA =
+  'Mozilla/5.0 (Linux; Android 14; Pixel 8; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0.0.0 Mobile Safari/537.36'
+
+const originalUserAgent = navigator.userAgent
+const setUserAgent = (ua: string) => {
+  Object.defineProperty(navigator, 'userAgent', { value: ua, configurable: true })
+}
+
 const extension = { getPublicKey: async () => 'a'.repeat(64), signEvent: async () => ({}) }
 
-const renderDialog = (onSignup?: () => void) =>
-  render(
-    <AccountsContext.Provider value={new AccountManager()}>
-      <LoginDialog isOpen onClose={vi.fn()} onLogin={vi.fn()} onSignup={onSignup} relays={[]} />
+const renderDialog = (
+  props?: Partial<{ onSignup: () => void; onLogin: () => void; onClose: () => void }>
+) => {
+  const manager = new AccountManager()
+  const onLogin = props?.onLogin ?? vi.fn()
+  const onClose = props?.onClose ?? vi.fn()
+  const result = render(
+    <AccountsContext.Provider value={manager}>
+      <LoginDialog
+        isOpen
+        onClose={onClose}
+        onLogin={onLogin}
+        onSignup={props?.onSignup}
+        relays={[]}
+      />
     </AccountsContext.Provider>
   )
+  return { ...result, manager, onLogin, onClose }
+}
 
 afterEach(() => {
-  delete (window as NostrWindow).nostr
+  const win = window as SignerWindow
+  delete win.nostr
+  delete win.__amethystBrowserExtras
+  delete win.__nappletNip07
+  delete win.__nappletDirectBridge
+  setUserAgent(originalUserAgent)
   vi.useRealTimers()
 })
 
@@ -28,7 +62,7 @@ describe('LoginDialog', () => {
     const { unmount } = renderDialog()
     expect(screen.queryByRole('button', { name: 'Sign up' })).toBeNull()
     unmount()
-    renderDialog(vi.fn())
+    renderDialog({ onSignup: vi.fn() })
     expect(screen.getByRole('button', { name: 'Sign up' })).toBeInTheDocument()
   })
 
@@ -46,11 +80,69 @@ describe('LoginDialog', () => {
     vi.useFakeTimers()
     renderDialog()
     expect(screen.getByRole('tab', { name: 'QR' })).toHaveAttribute('aria-selected', 'true')
-    ;(window as NostrWindow).nostr = extension
+    ;(window as SignerWindow).nostr = extension
     await act(async () => {
       vi.advanceTimersByTime(2000)
     })
     expect(screen.getByRole('tab', { name: /Extension/ })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByText('Recommended')).toBeInTheDocument()
+  })
+
+  it('keeps the extension tab available on mobile browsers without an extension', () => {
+    setUserAgent(IOS_SAFARI_UA)
+    renderDialog()
+    expect(screen.getByRole('tab', { name: 'QR' })).toHaveAttribute('aria-selected', 'true')
+    const tab = screen.getByRole('tab', { name: 'Extension' })
+    expect(tab).toHaveAttribute('aria-selected', 'false')
+    fireEvent.mouseDown(tab)
+    expect(screen.getByText(/Nostr Build Shack/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Login with Extension' })).toBeEnabled()
+  })
+
+  it('auto-selects and recommends the extension tab on mobile browsers with a NIP-07 extension', async () => {
+    setUserAgent(IOS_SAFARI_UA)
+    ;(window as SignerWindow).nostr = extension
+    const { onLogin, onClose, manager } = renderDialog()
+
+    expect(screen.getByRole('tab', { name: /Extension/ })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByText('Recommended')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Login with Extension' }))
+
+    await waitFor(() => {
+      expect(onLogin).toHaveBeenCalledTimes(1)
+      expect(onClose).toHaveBeenCalledTimes(1)
+    })
+    expect(manager.getActive()?.pubkey).toBe('a'.repeat(64))
+  })
+
+  it('leads with one-click Amethyst sign-in inside Amethyst and expands to all tabs on request', async () => {
+    setUserAgent(ANDROID_WEBVIEW_UA)
+    const win = window as SignerWindow
+    win.__amethystBrowserExtras = true
+    win.__nappletNip07 = true
+    win.nostr = extension
+
+    const { onLogin, onClose, manager, unmount } = renderDialog()
+
+    expect(screen.queryByRole('tablist')).toBeNull()
+    const connectBtn = screen.getByTestId('in-client-signer-connect')
+    expect(connectBtn).toHaveTextContent('Sign in with Amethyst')
+    expect(connectBtn).toHaveTextContent('Amethyst built-in signer ready')
+
+    fireEvent.click(connectBtn)
+    await waitFor(() => {
+      expect(onLogin).toHaveBeenCalledTimes(1)
+      expect(onClose).toHaveBeenCalledTimes(1)
+    })
+    expect(manager.getActive()?.pubkey).toBe('a'.repeat(64))
+
+    unmount()
+
+    renderDialog()
+    fireEvent.click(screen.getByTestId('in-client-other-methods'))
+    expect(screen.getByRole('tablist')).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /Amethyst/ })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('button', { name: 'Sign in with Amethyst' })).toBeInTheDocument()
   })
 })

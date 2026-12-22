@@ -242,7 +242,21 @@
       "thisDevice": "На этом устройстве",
       "otherDevice": "На другом устройстве",
       "qrShow": "Показать QR-код",
-      "qrHide": "Скрыть QR-код"
+      "qrHide": "Скрыть QR-код",
+      "noExtensionMobile": "В этом браузере не найдено расширение. На мобильном устройстве можно использовать браузерное расширение NIP-07, например Nostr Build Shack, открыть Nostube внутри Amethyst или воспользоваться вкладкой QR с приложением-подписантом.",
+      "builtInSignerTab": "Подписант",
+      "inClientReady": "Встроенный подписант {{client}} готов",
+      "inClientReadyGeneric": "Встроенный Nostr-подписант готов",
+      "oneTap": "В одно нажатие",
+      "signInWithClient": "Войти через {{client}}",
+      "signInWithBuiltInSigner": "Встроенный Nostr-подписант",
+      "waitingForClient": "Ожидание подтверждения в {{client}}...",
+      "waitingForSigner": "Ожидание подтверждения подписанта...",
+      "inClientTapDescription": "Нажмите, чтобы подтвердить ключом {{client}}",
+      "inClientTapDescriptionGeneric": "Нажмите, чтобы подтвердить встроенным Nostr-ключом",
+      "inClientFooter": "Не нужны расширения, bunker или вставка ключей — ваши ключи безопасно хранятся внутри {{client}}.",
+      "inClientFooterGeneric": "Не нужны расширения, bunker или вставка ключей — ваши ключи безопасно хранятся внутри этого приложения.",
+      "useOtherMethod": "Использовать другой способ входа"
     },
     "signup": {
       "title": "Создать аккаунт",
