@@ -258,16 +258,14 @@
       "inClientFooterGeneric": "Aucune extension, aucun bunker et aucun collage de clé requis — vos clés restent en sécurité dans cette application.",
       "useOtherMethod": "Utiliser une autre méthode de connexion",
       "loginWithNamedExtension": "Se connecter avec {{extension}}",
-      "extensionDescriptionNamed": "Connectez-vous en un clic avec {{extension}}",
-      "extensionDetectedNamed": "{{extension}} détecté",
-      "safariExtensionDetected": "Extension NIP-07 Safari détectée",
-      "extensionDetected": "Extension du navigateur détectée",
-      "extensionIncompatibleBadge": "Extension incompatible",
       "extensionIncompatible": "Une extension de signature a été détectée, mais les méthodes NIP-07 requises (getPublicKey et signEvent) manquent. Mettez à jour ou activez votre extension, ou choisissez une autre méthode de connexion.",
-      "capabilityNip07": "Signature NIP-07",
-      "capabilityNip44": "NIP-44",
-      "capabilityNip04": "NIP-04",
-      "nip44MissingNote": "La connexion et la publication fonctionnent. Les playlists privées et brouillons nécessitent le support NIP-44."
+      "nip44MissingNote": "La connexion et la publication fonctionnent. Les playlists privées et brouillons nécessitent le support NIP-44.",
+      "browserExtensionTitle": "Extension du navigateur",
+      "safariExtensionTitle": "Extension Safari",
+      "extensionIncompatibleTitle": "Extension incompatible",
+      "extensionIncompatibleSubtitle": "Méthodes NIP-07 requises manquantes",
+      "extensionReadyMeta": "Prête · {{capabilities}}",
+      "extensionNotDetected": "Non détectée dans ce navigateur"
     },
     "signup": {
       "title": "Créer votre compte",

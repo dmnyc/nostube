@@ -258,16 +258,14 @@
       "inClientFooterGeneric": "无需扩展、远程签名器或粘贴私钥 — 您的密钥安全保存在此应用中。",
       "useOtherMethod": "使用其他登录方式",
       "loginWithNamedExtension": "使用 {{extension}} 登录",
-      "extensionDescriptionNamed": "使用 {{extension}} 一键登录",
-      "extensionDetectedNamed": "已检测到 {{extension}}",
-      "safariExtensionDetected": "已检测到 Safari NIP-07 扩展",
-      "extensionDetected": "已检测到浏览器扩展",
-      "extensionIncompatibleBadge": "扩展不兼容",
       "extensionIncompatible": "检测到签名扩展，但缺少必需的 NIP-07 方法（getPublicKey 和 signEvent）。请更新或启用扩展，或选择其他登录方式。",
-      "capabilityNip07": "NIP-07 签名",
-      "capabilityNip44": "NIP-44",
-      "capabilityNip04": "NIP-04",
-      "nip44MissingNote": "登录和发布可正常使用。私密播放列表和草稿需要 NIP-44 支持。"
+      "nip44MissingNote": "登录和发布可正常使用。私密播放列表和草稿需要 NIP-44 支持。",
+      "browserExtensionTitle": "浏览器扩展",
+      "safariExtensionTitle": "Safari 扩展",
+      "extensionIncompatibleTitle": "扩展不兼容",
+      "extensionIncompatibleSubtitle": "缺少必需的 NIP-07 方法",
+      "extensionReadyMeta": "已就绪 · {{capabilities}}",
+      "extensionNotDetected": "未在此浏览器中检测到"
     },
     "signup": {
       "title": "创建账户",

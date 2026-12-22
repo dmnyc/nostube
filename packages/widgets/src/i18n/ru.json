@@ -258,16 +258,14 @@
       "inClientFooterGeneric": "Не нужны расширения, bunker или вставка ключей — ваши ключи безопасно хранятся внутри этого приложения.",
       "useOtherMethod": "Использовать другой способ входа",
       "loginWithNamedExtension": "Войти через {{extension}}",
-      "extensionDescriptionNamed": "Войдите в один клик с помощью {{extension}}",
-      "extensionDetectedNamed": "Обнаружен {{extension}}",
-      "safariExtensionDetected": "Обнаружено расширение NIP-07 для Safari",
-      "extensionDetected": "Обнаружено расширение браузера",
-      "extensionIncompatibleBadge": "Несовместимое расширение",
       "extensionIncompatible": "Найдено расширение для подписи, но в нём отсутствуют обязательные методы NIP-07 (getPublicKey и signEvent). Обновите или включите расширение, либо выберите другой способ входа.",
-      "capabilityNip07": "Подпись NIP-07",
-      "capabilityNip44": "NIP-44",
-      "capabilityNip04": "NIP-04",
-      "nip44MissingNote": "Вход и публикация работают. Для приватных плейлистов и черновиков требуется поддержка NIP-44."
+      "nip44MissingNote": "Вход и публикация работают. Для приватных плейлистов и черновиков требуется поддержка NIP-44.",
+      "browserExtensionTitle": "Расширение браузера",
+      "safariExtensionTitle": "Расширение Safari",
+      "extensionIncompatibleTitle": "Несовместимое расширение",
+      "extensionIncompatibleSubtitle": "Отсутствуют обязательные методы NIP-07",
+      "extensionReadyMeta": "Готово · {{capabilities}}",
+      "extensionNotDetected": "Не обнаружено в этом браузере"
     },
     "signup": {
       "title": "Создать аккаунт",
