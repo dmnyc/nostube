@@ -258,16 +258,14 @@
       "inClientFooterGeneric": "Sin extensiones, bunkers ni pegar claves — tus claves permanecen seguras dentro de esta app.",
       "useOtherMethod": "Usar otro método de inicio de sesión",
       "loginWithNamedExtension": "Iniciar sesión con {{extension}}",
-      "extensionDescriptionNamed": "Inicia sesión con un clic usando {{extension}}",
-      "extensionDetectedNamed": "{{extension}} detectado",
-      "safariExtensionDetected": "Extensión NIP-07 de Safari detectada",
-      "extensionDetected": "Extensión del navegador detectada",
-      "extensionIncompatibleBadge": "Extensión incompatible",
       "extensionIncompatible": "Se encontró una extensión de firma, pero le faltan métodos NIP-07 obligatorios (getPublicKey y signEvent). Actualiza o activa tu extensión o elige otro método de inicio de sesión.",
-      "capabilityNip07": "Firma NIP-07",
-      "capabilityNip44": "NIP-44",
-      "capabilityNip04": "NIP-04",
-      "nip44MissingNote": "Iniciar sesión y publicar funcionan. Las listas privadas y borradores requieren soporte NIP-44."
+      "nip44MissingNote": "Iniciar sesión y publicar funcionan. Las listas privadas y borradores requieren soporte NIP-44.",
+      "browserExtensionTitle": "Extensión del navegador",
+      "safariExtensionTitle": "Extensión de Safari",
+      "extensionIncompatibleTitle": "Extensión incompatible",
+      "extensionIncompatibleSubtitle": "Faltan métodos NIP-07 obligatorios",
+      "extensionReadyMeta": "Lista · {{capabilities}}",
+      "extensionNotDetected": "No detectada en este navegador"
     },
     "signup": {
       "title": "Crear Su Cuenta",

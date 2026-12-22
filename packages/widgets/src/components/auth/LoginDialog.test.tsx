@@ -95,7 +95,7 @@ describe('LoginDialog', () => {
     })
     expect(screen.getByRole('tab', { name: /Extension/ })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByText('Recommended')).toBeInTheDocument()
-    expect(screen.getByTestId('extension-capabilities')).toHaveTextContent('NIP-07 Signing')
+    expect(screen.getByTestId('extension-capabilities')).toHaveTextContent('Ready · NIP-07')
     expect(screen.getByText(/Private playlists and drafts require NIP-44/)).toBeInTheDocument()
   })
 
@@ -109,13 +109,11 @@ describe('LoginDialog', () => {
 
     const tab = screen.getByRole('tab', { name: 'Sidecar' })
     expect(tab).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByTestId('extension-detected-status')).toHaveTextContent('Sidecar detected')
+    expect(screen.getByTestId('extension-detected-status')).toHaveTextContent('Sidecar')
     expect(screen.getByText('Recommended')).toBeInTheDocument()
 
     const capabilities = screen.getByTestId('extension-capabilities')
-    expect(capabilities).toHaveTextContent('NIP-07 Signing')
-    expect(capabilities).toHaveTextContent('NIP-44')
-    expect(capabilities).toHaveTextContent('NIP-04')
+    expect(capabilities).toHaveTextContent('Ready · NIP-07, NIP-44, NIP-04')
     expect(screen.queryByText(/Private playlists and drafts require NIP-44/)).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: 'Login with Sidecar' }))
@@ -147,12 +145,9 @@ describe('LoginDialog', () => {
     const { onLogin, onClose, manager } = renderDialog()
 
     expect(screen.getByRole('tab', { name: 'Extension' })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByTestId('extension-detected-status')).toHaveTextContent(
-      'Safari NIP-07 extension detected'
-    )
+    expect(screen.getByTestId('extension-detected-status')).toHaveTextContent('Safari extension')
     expect(screen.getByText('Recommended')).toBeInTheDocument()
-    expect(screen.getByTestId('extension-capabilities')).toHaveTextContent('NIP-07 Signing')
-    expect(screen.getByTestId('extension-capabilities')).toHaveTextContent('NIP-44')
+    expect(screen.getByTestId('extension-capabilities')).toHaveTextContent('Ready · NIP-07, NIP-44')
 
     fireEvent.click(screen.getByRole('button', { name: 'Login with Extension' }))
 
@@ -171,8 +166,11 @@ describe('LoginDialog', () => {
     expect(tab).toHaveAttribute('aria-selected', 'false')
     fireEvent.mouseDown(tab)
 
-    expect(screen.getByTestId('extension-incompatible-status')).toHaveTextContent(
+    expect(screen.getByTestId('extension-detected-status')).toHaveTextContent(
       'Incompatible extension'
+    )
+    expect(screen.getByTestId('extension-incompatible-status')).toHaveTextContent(
+      'Missing required NIP-07 methods'
     )
     expect(screen.getByRole('button', { name: 'Login with Extension' })).toBeDisabled()
   })

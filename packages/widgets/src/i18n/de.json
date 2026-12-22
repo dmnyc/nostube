@@ -258,16 +258,14 @@
       "inClientFooterGeneric": "Keine Erweiterung, kein Bunker und kein Schlüssel-Einfügen nötig — deine Schlüssel bleiben sicher in dieser App.",
       "useOtherMethod": "Andere Anmeldemethode verwenden",
       "loginWithNamedExtension": "Mit {{extension}} anmelden",
-      "extensionDescriptionNamed": "Mit einem Klick über {{extension}} anmelden",
-      "extensionDetectedNamed": "{{extension}} erkannt",
-      "safariExtensionDetected": "Safari-NIP-07-Erweiterung erkannt",
-      "extensionDetected": "Browser-Erweiterung erkannt",
-      "extensionIncompatibleBadge": "Inkompatible Erweiterung",
       "extensionIncompatible": "Eine Signatur-Erweiterung wurde gefunden, aber erforderliche NIP-07-Methoden (getPublicKey und signEvent) fehlen. Aktualisiere oder aktiviere deine Erweiterung oder wähle eine andere Anmeldemethode.",
-      "capabilityNip07": "NIP-07-Signierung",
-      "capabilityNip44": "NIP-44",
-      "capabilityNip04": "NIP-04",
-      "nip44MissingNote": "Anmelden und Veröffentlichen funktionieren. Private Playlists und Entwürfe erfordern NIP-44-Unterstützung."
+      "nip44MissingNote": "Anmelden und Veröffentlichen funktionieren. Private Playlists und Entwürfe erfordern NIP-44-Unterstützung.",
+      "browserExtensionTitle": "Browser-Erweiterung",
+      "safariExtensionTitle": "Safari-Erweiterung",
+      "extensionIncompatibleTitle": "Inkompatible Erweiterung",
+      "extensionIncompatibleSubtitle": "Erforderliche NIP-07-Methoden fehlen",
+      "extensionReadyMeta": "Bereit · {{capabilities}}",
+      "extensionNotDetected": "In diesem Browser nicht erkannt"
     },
     "signup": {
       "title": "Erstelle dein Konto",

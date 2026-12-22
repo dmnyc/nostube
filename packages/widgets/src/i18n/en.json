@@ -258,16 +258,14 @@
       "inClientFooterGeneric": "No extension, bunker, or key pasting needed — your keys stay safely inside this app.",
       "useOtherMethod": "Use a different sign-in method",
       "loginWithNamedExtension": "Login with {{extension}}",
-      "extensionDescriptionNamed": "Login with one click using {{extension}}",
-      "extensionDetectedNamed": "{{extension}} detected",
-      "safariExtensionDetected": "Safari NIP-07 extension detected",
-      "extensionDetected": "Browser extension detected",
-      "extensionIncompatibleBadge": "Incompatible extension",
       "extensionIncompatible": "A signing extension was found, but it is missing required NIP-07 methods (getPublicKey and signEvent). Update or enable your extension, or choose another login method.",
-      "capabilityNip07": "NIP-07 Signing",
-      "capabilityNip44": "NIP-44",
-      "capabilityNip04": "NIP-04",
-      "nip44MissingNote": "Signing in and posting work. Private playlists and drafts require NIP-44 support."
+      "nip44MissingNote": "Signing in and posting work. Private playlists and drafts require NIP-44 support.",
+      "browserExtensionTitle": "Browser extension",
+      "safariExtensionTitle": "Safari extension",
+      "extensionIncompatibleTitle": "Incompatible extension",
+      "extensionIncompatibleSubtitle": "Missing required NIP-07 methods",
+      "extensionReadyMeta": "Ready · {{capabilities}}",
+      "extensionNotDetected": "Not detected in this browser"
     },
     "signup": {
       "title": "Create Your Account",

@@ -258,16 +258,14 @@
       "inClientFooterGeneric": "拡張機能やバンカー、鍵の貼り付けは不要です — 鍵はこのアプリ内に安全に保たれます。",
       "useOtherMethod": "別のログイン方法を使う",
       "loginWithNamedExtension": "{{extension}} でログイン",
-      "extensionDescriptionNamed": "{{extension}} でワンクリックログイン",
-      "extensionDetectedNamed": "{{extension}} を検出しました",
-      "safariExtensionDetected": "Safari の NIP-07 拡張機能を検出しました",
-      "extensionDetected": "ブラウザ拡張機能を検出しました",
-      "extensionIncompatibleBadge": "非対応の拡張機能",
       "extensionIncompatible": "署名拡張機能が検出されましたが、必須の NIP-07 メソッド（getPublicKey と signEvent）がありません。拡張機能を更新・有効化するか、別のログイン方法を選択してください。",
-      "capabilityNip07": "NIP-07 署名",
-      "capabilityNip44": "NIP-44",
-      "capabilityNip04": "NIP-04",
-      "nip44MissingNote": "ログインと投稿は利用できます。非公開プレイリストと下書きには NIP-44 対応が必要です。"
+      "nip44MissingNote": "ログインと投稿は利用できます。非公開プレイリストと下書きには NIP-44 対応が必要です。",
+      "browserExtensionTitle": "ブラウザ拡張機能",
+      "safariExtensionTitle": "Safari 拡張機能",
+      "extensionIncompatibleTitle": "非対応の拡張機能",
+      "extensionIncompatibleSubtitle": "必須の NIP-07 メソッドがありません",
+      "extensionReadyMeta": "利用可能 · {{capabilities}}",
+      "extensionNotDetected": "このブラウザでは検出されませんでした"
     },
     "signup": {
       "title": "アカウント作成",
