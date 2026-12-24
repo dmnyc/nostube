@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   detectExtensionName,
   detectSignerEnvironment,
@@ -80,6 +80,50 @@ describe('detectExtensionName', () => {
     Object.defineProperty(webln, 'isSidecar', { value: true })
 
     expect(detectExtensionName({ nostr: { ...fullNostr, isCoaster: true }, webln })).toBe('Coaster')
+  })
+
+  describe('extensions built on the nos2x provider', () => {
+    // Shaped like the published providers: the tag is in the message, in a log prefix, or both.
+    const messageTag = (tag: string) =>
+      new Function(
+        `return { _call(type, params) { window.postMessage({ ext: '${tag}', type }) } }`
+      )()
+    const minifiedTag = (tag: string) =>
+      new Function(`return { _call(t, e) { window.postMessage({ext:"${tag}",type:t}) } }`)()
+    const logTag = (tag: string) =>
+      new Function(`return { _call(type) { console.log('%c[${tag}:%c' + type) } }`)()
+
+    it.each([
+      ['nos2x', 'nos2x'],
+      ['nos2x-fox', 'nos2x-fox'],
+      ['frost2x', 'frost2x'],
+      ['horse', 'horse'],
+      ['aka-profiles', 'AKA Profiles'],
+      ['nostrconnect', 'Nostr Connect'],
+    ])('identifies %s', (tag, name) => {
+      for (const provider of [messageTag(tag), minifiedTag(tag), logTag(tag)]) {
+        expect(detectExtensionName({ nostr: { ...fullNostr, ...provider } })).toBe(name)
+      }
+    })
+
+    it('never calls the extension', () => {
+      const _call = vi.fn()
+      detectExtensionName({ nostr: { ...fullNostr, _call } })
+      expect(_call).not.toHaveBeenCalled()
+    })
+
+    it('leaves unknown tags unnamed', () => {
+      for (const tag of ['constructor', 'nos2x-other', 'seahorse']) {
+        const nostr = { ...fullNostr, ...messageTag(tag) }
+        expect(detectExtensionName({ nostr })).toBeNull()
+      }
+    })
+
+    it('names the signer even when Coaster provides the wallet', () => {
+      const webln = { isCoaster: true }
+      const nostr = { ...fullNostr, ...messageTag('nos2x') }
+      expect(detectExtensionName({ nostr, webln })).toBe('nos2x')
+    })
   })
 
   it('identifies Alby only when window.nostr exposes Alby methods alongside window.alby', () => {
