@@ -319,41 +319,52 @@ export async function restoreAccountsToManager(accountManager: AccountManager): 
     return
   }
 
-  // Check if we have extension accounts - if so, wait for extension to be ready
-  const hasExtensionAccounts = persistedAccounts.some(acc => acc.method === 'extension')
-  if (hasExtensionAccounts) {
-    const extensionReady = await waitForExtension(3000)
-    if (!extensionReady) {
-      console.warn(
-        '[AccountPersistence] Extension not available after waiting, extension accounts will not be restored'
-      )
+  const extensionAccounts = persistedAccounts.filter(acc => acc.method === 'extension')
+  const otherAccounts = persistedAccounts.filter(acc => acc.method !== 'extension')
+  const activeIsExtension = extensionAccounts.some(acc => acc.pubkey === activePubkey)
+
+  const restore = async (accountData: PersistedAccount): Promise<boolean> => {
+    // Extension accounts are only restored after the wait below
+    const account = await restoreAccount(accountData, true)
+    if (!account) return false
+    accountManager.addAccount(account)
+    // Unless the user logged in or switched while accounts were still being restored
+    if (account.pubkey === activePubkey && loadActiveAccount() === activePubkey) {
+      accountManager.setActive(account)
     }
+    return true
   }
 
-  const restoredAccounts: IAccount[] = []
-
-  for (const accountData of persistedAccounts) {
-    // Skip extension wait in restoreAccount since we already waited above
-    const account = await restoreAccount(accountData, true)
-    if (account) {
-      restoredAccounts.push(account)
-      accountManager.addAccount(account)
-    } else if (accountData.method !== 'nsec') {
+  // Accounts that do not need the extension must not wait for it
+  for (const accountData of otherAccounts) {
+    const restored = await restore(accountData)
+    if (!restored && accountData.method !== 'nsec') {
       // Remove account that cannot be restored (except nsec which requires re-auth)
       removeAccountFromStorage(accountData.pubkey)
     }
   }
 
-  // Set active account if it was restored
-  if (activePubkey) {
-    const activeAccount = restoredAccounts.find(acc => acc.pubkey === activePubkey)
-    if (activeAccount) {
-      accountManager.setActive(activeAccount)
-    } else {
-      // Active account not found, clear it
-      saveActiveAccount(null)
-    }
+  // Active account could not be restored, clear it
+  if (
+    activePubkey &&
+    !activeIsExtension &&
+    loadActiveAccount() === activePubkey &&
+    accountManager.getActive()?.pubkey !== activePubkey
+  ) {
+    saveActiveAccount(null)
   }
+
+  if (extensionAccounts.length === 0) return
+
+  if (!(await waitForExtension(3000))) {
+    // The extension may only be slow or switched off for this site: keep the stored accounts
+    // (and which one was active) so the next page load can restore them.
+    console.warn(
+      '[AccountPersistence] Extension not available after waiting, extension accounts will not be restored'
+    )
+    return
+  }
+  for (const accountData of extensionAccounts) await restore(accountData)
 }
 
 /**

@@ -55,6 +55,8 @@ const LoginDialog: React.FC<LoginDialogProps> = ({
   const isEncryptedKey = isNcryptsec(keyInput)
   const signerEnv = useSignerEnvironment(isOpen)
   const hasNostrExtension = signerEnv.hasNip07
+  // Only offer the client's own signer once it is really there.
+  const hasBuiltInSigner = signerEnv.isInClientBrowser && hasNostrExtension
   const isIncompatibleExtension = signerEnv.hasWindowNostr && !hasNostrExtension
   const detectedExtensionName = signerEnv.extensionName
   const { capabilities } = signerEnv
@@ -198,18 +200,18 @@ const LoginDialog: React.FC<LoginDialogProps> = ({
     }
   }
 
-  const extensionTabLabel = signerEnv.isInClientBrowser
+  const extensionTabLabel = hasBuiltInSigner
     ? (signerEnv.clientName ?? t('auth.login.builtInSignerTab', 'Signer'))
     : (detectedExtensionName ?? t('auth.login.extension'))
 
   const extensionButtonLabel = isLoading
     ? t('auth.login.loggingIn')
-    : signerEnv.isInClientBrowser && signerEnv.clientName
+    : hasBuiltInSigner && signerEnv.clientName
       ? t('auth.login.signInWithClient', {
           client: signerEnv.clientName,
           defaultValue: `Sign in with ${signerEnv.clientName}`,
         })
-      : signerEnv.isInClientBrowser
+      : hasBuiltInSigner
         ? t('auth.login.signInWithBuiltInSigner', 'Built-in Nostr Signer')
         : detectedExtensionName
           ? t('auth.login.loginWithNamedExtension', {
@@ -225,7 +227,7 @@ const LoginDialog: React.FC<LoginDialogProps> = ({
   ].join(', ')
 
   const extensionCardTitle =
-    signerEnv.isInClientBrowser && signerEnv.clientName
+    hasBuiltInSigner && signerEnv.clientName
       ? signerEnv.clientName
       : detectedExtensionName
         ? detectedExtensionName

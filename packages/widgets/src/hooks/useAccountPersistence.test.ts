@@ -1,6 +1,6 @@
 // @vitest-environment node
 // jsdom's Uint8Array realm breaks the real NIP-44 crypto the bunker round trip needs.
-import { describe, expect, it, beforeEach, afterEach } from 'vitest'
+import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 import { matchFilters, nip19, type Filter, type NostrEvent } from 'nostr-tools'
 import { Subject, filter } from 'rxjs'
 import {
@@ -74,6 +74,63 @@ describe('account persistence', () => {
       expect(signed.pubkey).toBe(pubkey)
     } finally {
       delete g.window
+    }
+  })
+
+  it('keeps an extension account whose signer is late, without delaying other accounts', async () => {
+    const user = new PrivateKeySigner(privateKey)
+    const pubkey = await user.getPublicKey()
+    const other = new PrivateKeySigner()
+    const otherPubkey = await other.getPublicKey()
+    saveAccountToStorage(new ExtensionAccount(pubkey, new ExtensionSigner()), 'extension')
+    saveAccountToStorage(
+      new PrivateKeyAccount(otherPubkey, other),
+      'nsec',
+      nip19.nsecEncode(other.key)
+    )
+    saveActiveAccount(pubkey)
+
+    vi.useFakeTimers()
+    try {
+      const manager = new AccountManager()
+      const restoring = restoreAccountsToManager(manager)
+      await vi.advanceTimersByTimeAsync(0)
+      expect(manager.accounts.map(account => account.pubkey)).toEqual([otherPubkey])
+      await vi.advanceTimersByTimeAsync(4000)
+      await restoring
+      expect(manager.accounts).toHaveLength(1)
+    } finally {
+      vi.useRealTimers()
+    }
+
+    // Next page load, with the signer in place.
+    vi.stubGlobal('window', { nostr: { getPublicKey: () => {}, signEvent: () => {} } })
+    try {
+      const reloaded = new AccountManager()
+      await restoreAccountsToManager(reloaded)
+      expect(reloaded.getActive()?.pubkey).toBe(pubkey)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('does not switch away from an account chosen while waiting for the extension', async () => {
+    const pubkey = await new PrivateKeySigner(privateKey).getPublicKey()
+    saveAccountToStorage(new ExtensionAccount(pubkey, new ExtensionSigner()), 'extension')
+    saveActiveAccount(pubkey)
+
+    const manager = new AccountManager()
+    const restoring = restoreAccountsToManager(manager)
+    const chosen = 'c'.repeat(64)
+    saveActiveAccount(chosen)
+    vi.stubGlobal('window', { nostr: { getPublicKey: () => {}, signEvent: () => {} } })
+    try {
+      await restoring
+      expect(manager.accounts).toHaveLength(1)
+      expect(manager.getActive()).toBeUndefined()
+      expect(loadActiveAccount()).toBe(chosen)
+    } finally {
+      vi.unstubAllGlobals()
     }
   })
 

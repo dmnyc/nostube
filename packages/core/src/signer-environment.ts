@@ -32,6 +32,8 @@ export interface SignerWindowLike {
 
 export interface SignerNavigatorLike {
   userAgent?: string
+  /** iOS Safari only: launched from the home screen. */
+  standalone?: boolean
 }
 
 export interface Nip07Capabilities {
@@ -87,6 +89,7 @@ interface NostrProviderCandidate {
   nip04?: { encrypt?: unknown; decrypt?: unknown } | null
   nip44?: { encrypt?: unknown; decrypt?: unknown } | null
   isSidecar?: unknown
+  isCoaster?: unknown
   isAlby?: unknown
   isNos2x?: unknown
   isNostore?: unknown
@@ -170,6 +173,7 @@ export function detectExtensionName(
   if (clientName) return clientName
 
   if (candidate.isSidecar === true) return 'Sidecar'
+  if (candidate.isCoaster === true) return 'Coaster'
   if (candidate.isAlby === true) return 'Alby'
   if (candidate.isNos2x === true) return 'nos2x'
   if (candidate.isNostore === true) return 'Nostore'
@@ -193,10 +197,12 @@ export function detectExtensionName(
     return 'Alby'
   }
 
-  // Sidecar injects both `window.nostr` and `window.webln` (with non-enumerable `isSidecar: true`).
-  const webln = win?.webln as { isSidecar?: unknown } | null | undefined
-  if (webln && typeof webln === 'object' && webln.isSidecar === true) {
-    return 'Sidecar'
+  // Sidecar and Coaster inject both `window.nostr` and `window.webln`, and mark the latter with a
+  // non-enumerable `isSidecar` / `isCoaster`.
+  const webln = win?.webln as { isSidecar?: unknown; isCoaster?: unknown } | null | undefined
+  if (webln && typeof webln === 'object') {
+    if (webln.isSidecar === true) return 'Sidecar'
+    if (webln.isCoaster === true) return 'Coaster'
   }
 
   return null
@@ -232,8 +238,14 @@ export function detectSignerEnvironment(
 
   const isAndroidWebView =
     /Android/i.test(ua) && (/;\s*wv\)/i.test(ua) || /\bVersion\/\d+\.\d+\s+Chrome\//i.test(ua))
+  // An installed iOS web app also drops `Safari/` from its user agent, but no client hosts it.
+  const isStandaloneApp =
+    nav?.standalone === true || win?.matchMedia?.('(display-mode: standalone)')?.matches === true
   const isIosWebView =
-    /(iPhone|iPod|iPad)/i.test(ua) && /AppleWebKit/i.test(ua) && !/Safari\//i.test(ua)
+    !isStandaloneApp &&
+    /(iPhone|iPod|iPad)/i.test(ua) &&
+    /AppleWebKit/i.test(ua) &&
+    !/Safari\//i.test(ua)
   const isWebView = isAmethyst || isNappletHost || isAndroidWebView || isIosWebView
 
   const isSafari =
@@ -246,7 +258,10 @@ export function detectSignerEnvironment(
   )
   const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || coarsePointer
 
-  const isInClientBrowser = Boolean(isAmethyst || isNappletHost || clientName || isWebView)
+  // An unnamed WebView is only a Nostr client when it provides a signer; any app can embed one.
+  const isInClientBrowser = Boolean(
+    isAmethyst || isNappletHost || clientName || (isWebView && hasNip07)
+  )
   const extensionName = detectExtensionName(win, clientName)
 
   return {

@@ -91,21 +91,13 @@ export class AccountExtensionSigner extends ExtensionSigner {
   constructor(private readonly expectedPubkey: string) {
     super({
       verifyEvent: (event: NostrEvent): event is VerifiedEvent => {
-        const normalizedEventPubkey = normalizeNip07Pubkey(event.pubkey) ?? event.pubkey
-        checkPubkey(expectedPubkey, normalizedEventPubkey)
+        checkPubkey(expectedPubkey, event.pubkey)
         // Extension-provided verification symbols must not bypass signature verification.
-        const { kind, created_at, tags, content, id, sig } = event
+        // Verify the event exactly as returned: relays reject a pubkey that is not lowercase hex.
+        const { kind, created_at, tags, content, pubkey, id, sig } = event
         return verifyEvent(
           JSON.parse(
-            JSON.stringify({
-              kind,
-              created_at,
-              tags,
-              content,
-              pubkey: normalizedEventPubkey,
-              id,
-              sig,
-            })
+            JSON.stringify({ kind, created_at, tags, content, pubkey, id, sig })
           ) as NostrEvent
         )
       },

@@ -8,6 +8,7 @@ import { TimelineMarkers } from './TimelineMarkers'
 const BOB_SECRET = generateSecretKey()
 const BOB_PUBKEY = getPublicKey(BOB_SECRET)
 const BOB_NPUB = nip19.npubEncode(BOB_PUBKEY)
+const NUMERIC_PUBKEY = getPublicKey(generateSecretKey())
 const CAROL_PUBKEY = getPublicKey(generateSecretKey())
 const CAROL_NPUB = nip19.npubEncode(CAROL_PUBKEY)
 
@@ -21,6 +22,9 @@ vi.mock('../hooks/useProfile', () => ({
     }
     if (pubkey === CAROL_PUBKEY) {
       return { name: 'Carol 🦊' }
+    }
+    if (pubkey === NUMERIC_PUBKEY) {
+      return { name: 420 }
     }
     return undefined
   },
@@ -52,11 +56,11 @@ const makeZap = ({
 }: {
   id: string
   amount: number
-  comment: string
+  comment: unknown
   timestamp?: number
   created_at?: number
   senderPubkey?: string
-  extraTags?: string[][]
+  extraTags?: unknown[][]
 }): NostrEvent => ({
   id,
   pubkey: 'sender',
@@ -180,6 +184,52 @@ describe('TimelineMarkers', () => {
     expect(screen.queryByText(/npub1/)).toBeNull()
     expect(screen.getAllByAltText(':bolt:').length).toBeGreaterThanOrEqual(2)
     expect(screen.getByAltText(':fire:')).toHaveAttribute('src', 'https://cdn.example/fire.png')
+  })
+
+  it('survives non-string names, emoji urls, comments and senders', () => {
+    const { container } = render(
+      <TimelineMarkers
+        duration={100}
+        currentTime={50}
+        eventId="event-1"
+        zaps={[
+          makeZap({
+            id: 'bad-emoji',
+            amount: 5_000,
+            comment: `:a: nostr:${nip19.npubEncode(NUMERIC_PUBKEY)}`,
+            timestamp: 50,
+            senderPubkey: NUMERIC_PUBKEY,
+            extraTags: [['emoji', 'a', 5]],
+          }),
+          makeZap({ id: 'bad-comment', amount: 1_000, comment: {}, timestamp: 90 }),
+          makeZap({
+            id: 'bad-sender',
+            amount: 1_000,
+            comment: 'x',
+            timestamp: 10,
+            senderPubkey: 7 as unknown as string,
+          }),
+        ]}
+      />
+    )
+
+    expect(container).toHaveTextContent(':a: @420')
+    const rendered = markers(container)
+    expect(rendered).toHaveLength(2)
+    rendered.forEach(marker => fireEvent.mouseEnter(marker))
+  })
+
+  it('leaves npub-based addresses as text', () => {
+    const comment = `zap ${CAROL_NPUB}@npub.cash`
+    const { container } = render(
+      <TimelineMarkers
+        duration={100}
+        currentTime={50}
+        eventId="event-1"
+        zaps={[makeZap({ id: 'a', amount: 1_000, comment, timestamp: 50 })]}
+      />
+    )
+    expect(container).toHaveTextContent(comment)
   })
 
   it('shows an active tooltip for the cluster near the current time', () => {
