@@ -252,6 +252,8 @@
       "signInWithBuiltInSigner": "内蔵 Nostr サイナー",
       "waitingForClient": "{{client}} の承認を待っています...",
       "waitingForSigner": "サイナーの承認を待っています...",
+      "slowClient": "{{client}} からまだ応答がありません。確認画面が表示されない場合は、このタブを閉じて開き直してください。",
+      "slowSigner": "サイナーからまだ応答がありません。確認画面が表示されない場合は、このタブを閉じて開き直してください。",
       "inClientTapDescription": "タップして {{client}} の鍵で承認",
       "inClientTapDescriptionGeneric": "タップして内蔵の Nostr 鍵で承認",
       "inClientFooter": "拡張機能やバンカー、鍵の貼り付けは不要です — 鍵は {{client}} 内に安全に保たれます。",

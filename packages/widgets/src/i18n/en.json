@@ -252,6 +252,8 @@
       "signInWithBuiltInSigner": "Built-in Nostr Signer",
       "waitingForClient": "Waiting for {{client}} to approve...",
       "waitingForSigner": "Waiting for your signer to approve...",
+      "slowClient": "No response from {{client}} yet. If you don't see a prompt, close this tab and open it again.",
+      "slowSigner": "No response from your signer yet. If you don't see a prompt, close this tab and open it again.",
       "inClientTapDescription": "Tap to approve with your {{client}} key",
       "inClientTapDescriptionGeneric": "Tap to approve with your built-in Nostr key",
       "inClientFooter": "No extension, bunker, or key pasting needed — your keys stay safely inside {{client}}.",

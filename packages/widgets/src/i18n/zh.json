@@ -252,6 +252,8 @@
       "signInWithBuiltInSigner": "内置 Nostr 签名器",
       "waitingForClient": "正在等待 {{client}} 批准...",
       "waitingForSigner": "正在等待签名器批准...",
+      "slowClient": "{{client}} 尚未响应。如果没有看到确认提示，请关闭此标签页并重新打开。",
+      "slowSigner": "签名器尚未响应。如果没有看到确认提示，请关闭此标签页并重新打开。",
       "inClientTapDescription": "点击以使用您的 {{client}} 密钥批准",
       "inClientTapDescriptionGeneric": "点击以使用您的内置 Nostr 密钥批准",
       "inClientFooter": "无需扩展、远程签名器或粘贴私钥 — 您的密钥安全保存在 {{client}} 中。",
