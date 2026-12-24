@@ -10,12 +10,14 @@ import { RichTextContent } from './RichTextContent'
 const NPUB = 'npub1kwehmfjv3h6kanl9lg587qfplfkluuhpsvjapn3w8pntjvccmr6sstadlk'
 const EMOJI_SECRET = new Uint8Array(32).fill(7)
 const EMOJI_PUBKEY = getPublicKey(EMOJI_SECRET)
+const NUMERIC_PUBKEY = 'b'.repeat(64)
 const EMOJI_NPUB = nip19.npubEncode(EMOJI_PUBKEY)
 
 vi.mock('@nostube/widgets/hooks/useProfile', () => ({
   useProfile: (user?: { pubkey: string }) => {
     if (user?.pubkey === nip19.decode(NPUB).data) return { name: 'flox' }
     if (user?.pubkey === EMOJI_PUBKEY) return { display_name: 'Alice :bolt: ⚡' }
+    if (user?.pubkey === NUMERIC_PUBKEY) return { name: 420 }
     return undefined
   },
 }))
@@ -102,6 +104,24 @@ describe('RichTextContent inline (chat)', () => {
     mentions.forEach(link => expectNewTab(link, `/p/${NPUB}`))
     const urlLink = screen.getByRole('link', { name: /njump\.me/ })
     expectNewTab(urlLink, `https://njump.me/${NPUB}`)
+  })
+
+  it('leaves npub-based addresses and domains as text', () => {
+    const text = `zap ${NPUB}@npub.cash or ${NPUB}.blossom.band/x`
+    const { container } = renderChat(text)
+    expect(container).toHaveTextContent(text)
+    expect(screen.queryByRole('link')).toBeNull()
+  })
+
+  it('still links a bare npub before punctuation', () => {
+    const { container } = renderChat(`(${NPUB}), ${NPUB}'s video by ${NPUB}.`)
+    expect(screen.getAllByRole('link', { name: '@flox' })).toHaveLength(3)
+    expect(container).toHaveTextContent("(@flox), @flox's video by @flox.")
+  })
+
+  it('survives a profile whose name is not a string', () => {
+    renderChat(`hi nostr:${nip19.npubEncode(NUMERIC_PUBKEY)}`)
+    expect(screen.getByRole('link', { name: '@420' })).toBeInTheDocument()
   })
 
   it('renders kind:0 custom emoji shortcodes in mentioned user handles', () => {

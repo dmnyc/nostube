@@ -2,6 +2,7 @@ import { useContext, useMemo, type ReactNode } from 'react'
 import { EventStoreContext } from 'applesauce-react'
 import { use$ } from 'applesauce-react/hooks'
 import { of } from 'rxjs'
+import { isEmojiTag } from '@nostube/core/emoji-tag'
 import { CustomEmoji } from './CustomEmoji'
 
 const SHORTCODE_REGEX = /:([A-Za-z0-9_-]+)(?=:)/g
@@ -12,7 +13,7 @@ const SHORTCODE_REGEX = /:([A-Za-z0-9_-]+)(?=:)/g
  * Native Unicode emojis are preserved as text.
  */
 export function ProfileName({
-  name,
+  name: rawName,
   pubkey,
   emojiTags,
   emojiClassName = '-my-[0.15em] h-[1.25em] max-w-[3em]',
@@ -22,6 +23,8 @@ export function ProfileName({
   emojiTags?: string[][]
   emojiClassName?: string
 }) {
+  // Profile content is untrusted JSON: a `name` may be a number or an object at runtime.
+  const name = typeof rawName === 'string' ? rawName : String(rawName ?? '')
   const hasColon = name.includes(':')
   const eventStore = useContext(EventStoreContext)
   const profileEvent = use$(
@@ -37,7 +40,7 @@ export function ProfileName({
     if (!hasColon || !tags?.length) return null
     const map = new Map<string, string>()
     for (const tag of tags) {
-      if (tag[0] === 'emoji' && tag[1] && tag[2]) {
+      if (isEmojiTag(tag)) {
         map.set(tag[1], tag[2])
       }
     }

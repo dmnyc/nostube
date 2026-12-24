@@ -395,9 +395,10 @@ export function RichTextContent({
     const parts: React.ReactNode[] = []
 
     // URLs, nostr references, bare `@?npub1`/`@?nprofile1`, hashtags and `:shortcode`
-    // (lookahead: the closing colon stays free to open the next one)
+    // (lookahead: the closing colon stays free to open the next one). A bare npub inside an
+    // address or domain (`npub1…@npub.cash`) is not a mention.
     const combinedRegex =
-      /(\()?(https?:\/\/[^\s)]+)(\))?|nostr:(npub1|nprofile1|nevent1|naddr1|note1)([023456789acdefghjklmnpqrstuvwxyz]+)|(^|[\s([{"'])@?(npub1|nprofile1)([023456789acdefghjklmnpqrstuvwxyz]+)|(#\w+)|:([A-Za-z0-9_-]+)(?=:)/g
+      /(\()?(https?:\/\/[^\s)]+)(\))?|nostr:(npub1|nprofile1|nevent1|naddr1|note1)([023456789acdefghjklmnpqrstuvwxyz]+)|(^|[\s([{"'])@?(npub1|nprofile1)([023456789acdefghjklmnpqrstuvwxyz]+)(?![A-Za-z0-9_@-]|\.[A-Za-z0-9])|(#\w+)|:([A-Za-z0-9_-]+)(?=:)/g
 
     const matches: Array<{
       start: number

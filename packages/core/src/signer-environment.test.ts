@@ -67,6 +67,21 @@ describe('detectExtensionName', () => {
     expect(detectExtensionName({ nostr: { ...validNostr, isSidecar: true } })).toBe('Sidecar')
   })
 
+  it('identifies Coaster via non-enumerable window.webln.isCoaster or window.nostr.isCoaster', () => {
+    const webln = {}
+    Object.defineProperty(webln, 'isCoaster', { value: true })
+
+    expect(detectExtensionName({ nostr: fullNostr, webln })).toBe('Coaster')
+    expect(detectExtensionName({ nostr: { ...validNostr, isCoaster: true } })).toBe('Coaster')
+  })
+
+  it('trusts the marker on window.nostr over another wallet in window.webln', () => {
+    const webln = {}
+    Object.defineProperty(webln, 'isSidecar', { value: true })
+
+    expect(detectExtensionName({ nostr: { ...fullNostr, isCoaster: true }, webln })).toBe('Coaster')
+  })
+
   it('identifies Alby only when window.nostr exposes Alby methods alongside window.alby', () => {
     const albyNostr = {
       ...fullNostr,
@@ -231,6 +246,19 @@ describe('detectSignerEnvironment', () => {
     expect(env.isWebView).toBe(true)
     expect(env.isInClientBrowser).toBe(true)
     expect(env.collapseAlternativeSigners).toBe(true)
+  })
+
+  it('does not treat an installed iOS web app or a WebView without a signer as a Nostr client', () => {
+    const userAgent =
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148'
+
+    const installed = detectSignerEnvironment({}, { userAgent, standalone: true })
+    expect(installed.isWebView).toBe(false)
+    expect(installed.isInClientBrowser).toBe(false)
+
+    const webView = detectSignerEnvironment({}, { userAgent })
+    expect(webView.isWebView).toBe(true)
+    expect(webView.isInClientBrowser).toBe(false)
   })
 
   it('prefers remote signer on mobile browsers without window.nostr', () => {

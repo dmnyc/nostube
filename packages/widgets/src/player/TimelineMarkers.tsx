@@ -4,6 +4,7 @@ import { useProfile } from '../hooks/useProfile'
 import { useImageCascade } from '../hooks/useImageCascade'
 import { getSatoshisAmountFromBolt11 as getInvoiceAmount } from 'nostr-tools/nip57'
 import { nip19, type NostrEvent } from 'nostr-tools'
+import { isEmojiTag } from '@nostube/core/emoji-tag'
 import { genUserName } from '@nostube/core/gen-user-name'
 import { Zap } from 'lucide-react'
 import { CustomEmoji } from '../components/CustomEmoji'
@@ -73,10 +74,12 @@ function parseZapEvent(
     if (!descriptionJson) return null
 
     const zapRequest = JSON.parse(descriptionJson) as NostrEvent
-    const senderPubkey = zapRequest.pubkey
-    const comment = zapRequest.content || '' // Empty if no comment
+    // The request is untrusted JSON, so its fields may have any type.
+    const senderPubkey: unknown = zapRequest.pubkey
+    if (typeof senderPubkey !== 'string') return null
+    const comment = typeof zapRequest.content === 'string' ? zapRequest.content : ''
     const requestTags = Array.isArray(zapRequest.tags) ? zapRequest.tags : []
-    const emojiTags = requestTags.filter(t => t[0] === 'emoji' && t[1] && t[2])
+    const emojiTags = requestTags.filter(isEmojiTag)
 
     // Check for timestamp tag in the zap request (for timestamped zaps)
     const timestampTag = requestTags.find(t => t[0] === 'timestamp')
@@ -270,8 +273,9 @@ const TimelineMarker = memo(function TimelineMarker({
   )
 })
 
+// A bare npub inside an address or domain (`npub1…@npub.cash`) is not a mention.
 const ZAP_TEXT_REGEX =
-  /https?:\/\/[^\s)]+|nostr:(npub1|nprofile1)([023456789acdefghjklmnpqrstuvwxyz]+)|(^|[\s([{"'])@?(npub1|nprofile1)([023456789acdefghjklmnpqrstuvwxyz]+)|:([A-Za-z0-9_-]+)(?=:)/g
+  /https?:\/\/[^\s)]+|nostr:(npub1|nprofile1)([023456789acdefghjklmnpqrstuvwxyz]+)|(^|[\s([{"'])@?(npub1|nprofile1)([023456789acdefghjklmnpqrstuvwxyz]+)(?![A-Za-z0-9_@-]|\.[A-Za-z0-9])|:([A-Za-z0-9_-]+)(?=:)/g
 
 function ZapMention({ pubkey, relays }: { pubkey: string; relays?: string[] }) {
   const relayKey = relays?.join(',') ?? ''

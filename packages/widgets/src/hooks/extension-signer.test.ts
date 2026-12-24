@@ -95,6 +95,14 @@ describe('account-bound extension signer', () => {
     await expect(signer.signEvent(template)).rejects.toBe(rejected)
   })
 
+  it('rejects a signed event whose pubkey is an npub, which relays would refuse', async () => {
+    const signed = { ...finalizeEvent(template, secret), pubkey: nip19.npubEncode(pubkey) }
+    installNostr({ getPublicKey: async () => pubkey, signEvent: async () => signed })
+    await expect(new AccountExtensionSigner(pubkey).signEvent(template)).rejects.toThrow(
+      'Extension returned an invalid event'
+    )
+  })
+
   it('normalizes uppercase hex and npub pubkeys and strips non-template fields before signEvent', async () => {
     expect(normalizeNip07Pubkey(pubkey.toUpperCase())).toBe(pubkey)
     expect(normalizeNip07Pubkey(nip19.npubEncode(pubkey))).toBe(pubkey)
