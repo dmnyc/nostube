@@ -252,6 +252,8 @@
       "signInWithBuiltInSigner": "Integrierter Nostr-Signer",
       "waitingForClient": "Warten auf Bestätigung in {{client}}...",
       "waitingForSigner": "Warten auf Bestätigung deines Signers...",
+      "slowClient": "Noch keine Antwort von {{client}}. Wenn du keine Abfrage siehst, schließe diesen Tab und öffne ihn erneut.",
+      "slowSigner": "Noch keine Antwort von deinem Signer. Wenn du keine Abfrage siehst, schließe diesen Tab und öffne ihn erneut.",
       "inClientTapDescription": "Tippe, um mit deinem {{client}}-Schlüssel zu bestätigen",
       "inClientTapDescriptionGeneric": "Tippe, um mit deinem integrierten Nostr-Schlüssel zu bestätigen",
       "inClientFooter": "Keine Erweiterung, kein Bunker und kein Schlüssel-Einfügen nötig — deine Schlüssel bleiben sicher in {{client}}.",

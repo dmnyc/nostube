@@ -175,6 +175,32 @@ describe('LoginDialog', () => {
     expect(screen.getByRole('button', { name: 'Login with Extension' })).toBeDisabled()
   })
 
+  it('suggests reopening the tab when the client stays silent, and still accepts a late approval', async () => {
+    vi.useFakeTimers()
+    setUserAgent(ANDROID_WEBVIEW_UA)
+    let approve = (_pubkey: string) => {}
+    const win = window as SignerWindow
+    win.__amethystBrowserExtras = true
+    win.nostr = {
+      ...fullExtension,
+      getPublicKey: () => new Promise<string>(resolve => (approve = resolve)),
+    }
+    const { onLogin } = renderDialog()
+    fireEvent.click(screen.getByTestId('in-client-signer-connect'))
+
+    await act(() => vi.advanceTimersByTimeAsync(29_000))
+    expect(screen.queryByText(/No response from Amethyst yet/)).toBeNull()
+    await act(() => vi.advanceTimersByTimeAsync(2_000))
+    expect(screen.getByText(/No response from Amethyst yet/)).toBeInTheDocument()
+
+    await act(async () => {
+      approve('a'.repeat(64))
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    expect(onLogin).toHaveBeenCalledOnce()
+    expect(screen.queryByText(/No response from Amethyst yet/)).toBeNull()
+  })
+
   it('leads with one-click Amethyst sign-in inside Amethyst and expands to all tabs on request', async () => {
     setUserAgent(ANDROID_WEBVIEW_UA)
     const win = window as SignerWindow

@@ -61,6 +61,38 @@ export interface InClientSignerCardProps {
   onSignup?: () => void
 }
 
+const SLOW_SIGNER_MS = 30_000
+
+/**
+ * Rendered while a sign-in is pending; speaks up once the client has been silent for a while.
+ * A browser tab that lost its link to the client never answers, not even after a reload. The
+ * request stays pending, so a late approval still signs in.
+ */
+const SlowSignerHint: React.FC<{ client: string | null }> = ({ client }) => {
+  const { t } = useTranslation()
+  const [isSlow, setIsSlow] = useState(false)
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setIsSlow(true), SLOW_SIGNER_MS)
+    return () => {
+      window.clearTimeout(timer)
+    }
+  }, [])
+
+  return (
+    <div role="status">
+      {isSlow && (
+        <Alert>
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>
+            {client ? t('auth.login.slowClient', { client }) : t('auth.login.slowSigner')}
+          </AlertDescription>
+        </Alert>
+      )}
+    </div>
+  )
+}
+
 /**
  * One-tap sign-in hero shown when Nostube is opened inside a Nostr client's
  * built-in browser (such as Amethyst) that injects a NIP-07 `window.nostr`
@@ -160,6 +192,8 @@ export const InClientSignerCard: React.FC<InClientSignerCardProps> = ({
           <ArrowRight className="h-4 w-4 text-primary shrink-0" />
         </div>
       </button>
+
+      {isLoading && <SlowSignerHint client={client} />}
 
       <p className="text-xs text-center text-muted-foreground leading-relaxed">{footerNote}</p>
 

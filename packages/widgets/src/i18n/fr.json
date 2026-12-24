@@ -252,6 +252,8 @@
       "signInWithBuiltInSigner": "Signataire Nostr intégré",
       "waitingForClient": "En attente de l'approbation de {{client}}...",
       "waitingForSigner": "En attente de l'approbation du signataire...",
+      "slowClient": "Pas encore de réponse de {{client}}. Si aucune demande ne s'affiche, fermez cet onglet et rouvrez-le.",
+      "slowSigner": "Pas encore de réponse du signataire. Si aucune demande ne s'affiche, fermez cet onglet et rouvrez-le.",
       "inClientTapDescription": "Appuyez pour approuver avec votre clé {{client}}",
       "inClientTapDescriptionGeneric": "Appuyez pour approuver avec votre clé Nostr intégrée",
       "inClientFooter": "Aucune extension, aucun bunker et aucun collage de clé requis — vos clés restent en sécurité dans {{client}}.",

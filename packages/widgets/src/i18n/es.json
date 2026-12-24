@@ -252,6 +252,8 @@
       "signInWithBuiltInSigner": "Firmador Nostr integrado",
       "waitingForClient": "Esperando aprobación de {{client}}...",
       "waitingForSigner": "Esperando aprobación de tu firmador...",
+      "slowClient": "{{client}} aún no responde. Si no ves ninguna solicitud, cierra esta pestaña y vuelve a abrirla.",
+      "slowSigner": "Tu firmador aún no responde. Si no ves ninguna solicitud, cierra esta pestaña y vuelve a abrirla.",
       "inClientTapDescription": "Toca para aprobar con tu clave de {{client}}",
       "inClientTapDescriptionGeneric": "Toca para aprobar con tu clave Nostr integrada",
       "inClientFooter": "Sin extensiones, bunkers ni pegar claves — tus claves permanecen seguras dentro de {{client}}.",
