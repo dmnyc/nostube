@@ -17,6 +17,23 @@ const KNOWN_CLIENTS: ReadonlyArray<{ pattern: RegExp; name: string }> = [
   { pattern: /\bspring\b/i, name: 'Spring' },
 ]
 
+/**
+ * Extensions built on the nos2x provider set no marker, but the source of their `window.nostr._call`
+ * holds the tag they put on their messages, such as `ext: 'nos2x'` or `[nos2x:`.
+ */
+const NOS2X_STYLE_EXTENSIONS: Readonly<Record<string, string>> = {
+  nos2x: 'nos2x',
+  'nos2x-fox': 'nos2x-fox',
+  frost2x: 'frost2x',
+  horse: 'horse',
+  'aka-profiles': 'AKA Profiles',
+  nostrconnect: 'Nostr Connect',
+}
+
+const NOS2X_STYLE_TAG = new RegExp(
+  `(?:\\[|\\bext:\\s*["'\`])(${Object.keys(NOS2X_STYLE_EXTENSIONS).join('|')})[:"'\`]`
+)
+
 export interface SignerWindowLike {
   nostr?: unknown
   webln?: unknown
@@ -91,7 +108,7 @@ interface NostrProviderCandidate {
   isSidecar?: unknown
   isCoaster?: unknown
   isAlby?: unknown
-  isNos2x?: unknown
+  _call?: unknown
   isNostore?: unknown
   isNostrBuildShack?: unknown
   providerName?: unknown
@@ -102,6 +119,13 @@ function getNostrCandidate(win: SignerWindowLike | undefined): NostrProviderCand
   const nostr = win?.nostr
   if (!nostr || typeof nostr !== 'object') return null
   return nostr as NostrProviderCandidate
+}
+
+/** Reads the source of `_call` without calling it, so the extension never prompts. */
+function detectNos2xStyleName(candidate: NostrProviderCandidate): string | null {
+  if (typeof candidate._call !== 'function') return null
+  const tag = NOS2X_STYLE_TAG.exec(Function.prototype.toString.call(candidate._call))?.[1]
+  return tag ? NOS2X_STYLE_EXTENSIONS[tag] : null
 }
 
 function sanitizeProviderName(value: unknown): string | null {
@@ -159,7 +183,7 @@ export function hasNip07Signer(
 /**
  * Best-effort identification of the active NIP-07 signing extension without triggering any
  * extension prompts. Only returns a specific provider name when a reliable marker is present;
- * returns `null` for generic NIP-07 extensions (e.g. nos2x, Nostr Build Shack, Nostash).
+ * returns `null` for generic NIP-07 extensions (e.g. Nostr Build Shack, Nostash).
  */
 export function detectExtensionName(
   win: SignerWindowLike | undefined = typeof window !== 'undefined'
@@ -175,7 +199,6 @@ export function detectExtensionName(
   if (candidate.isSidecar === true) return 'Sidecar'
   if (candidate.isCoaster === true) return 'Coaster'
   if (candidate.isAlby === true) return 'Alby'
-  if (candidate.isNos2x === true) return 'nos2x'
   if (candidate.isNostore === true) return 'Nostore'
   if (candidate.isNostrBuildShack === true) return 'Nostr Build Shack'
 
@@ -186,6 +209,9 @@ export function detectExtensionName(
   const hasNip07 =
     typeof candidate.getPublicKey === 'function' && typeof candidate.signEvent === 'function'
   if (!hasNip07) return null
+
+  const nos2xStyleName = detectNos2xStyleName(candidate)
+  if (nos2xStyleName) return nos2xStyleName
 
   // Alby injects `window.alby` alongside Alby-specific `signSchnorr` and `on` methods on `window.nostr`.
   // Checking `window.nostr` methods prevents mislabeling when another extension overrode `window.nostr`.
